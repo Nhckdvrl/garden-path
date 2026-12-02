@@ -7,7 +7,7 @@
 #   Okabe & Ito (2008) colours, checked for colour-vision deficiency with the dataviz validator.
 # - estimates per model are plotted against parameter count on a log axis; model family is the point shape,
 #   filled for base models and open for instruction-tuned or post-trained models.
-# - theme_bw with grey facet strips, as in the psycholinguistic LM literature; Source Sans 3 embedded through cairo.
+# - theme_bw with grey facet strips, as in the psycholinguistic LM literature; Source Sans 3 drawn through showtext.
 suppressMessages({library(ggplot2); library(patchwork); library(data.table); library(ggrepel)})
 ROOT <- getwd()
 R <- file.path(ROOT, "results/gp"); TAB <- file.path(ROOT, "paper/tables")
@@ -16,7 +16,16 @@ BLUE <- "#0072B2"; VERM <- "#D55E00"; GREY <- "grey45"; FONT <- Sys.getenv("GP_F
 # Source Sans 3 (Adobe, SIL Open Font License): https://github.com/adobe-fonts/source-sans (TTF/SourceSans3-{Regular,
 # Semibold,Bold}.ttf in ~/.local/share/fonts, then fc-cache). Chosen over Nimbus Sans, Times, Fira Sans, Lato, Inter and
 # IBM Plex Sans after rendering all figures in each: clean at small sizes and narrow enough that no label is clipped.
-if (!nzchar(system(paste0("fc-list '", FONT, "'"), intern = TRUE)[1] %||% "")) stop("font not installed: ", FONT)
+# Text is drawn with showtext, which places glyphs with the font's own FreeType metrics and kerning. The default
+# cairo_pdf device lays text out with Pango, which rounds glyph positions to whole points, so letters at 7-9 pt were
+# spaced unevenly. showtext writes the glyphs as outlines, so no font needs to be embedded.
+font_file <- function(style) {
+  f <- system(paste0("fc-match -f '%{file}' '", FONT, ":style=", style, "'"), intern = TRUE)
+  if (!length(f) || !grepl(gsub(" ", "", FONT), gsub(" ", "", basename(f)), ignore.case = TRUE)) stop("font not installed: ", FONT, " ", style)
+  f
+}
+sysfonts::font_add(FONT, regular = font_file("Regular"), bold = font_file("Bold"))
+showtext::showtext_auto(); showtext::showtext_opts(dpi = 72)   # 72 units per inch on the PDF device
 
 META <- fread(text = "model,label,family,params,type
 gpt2,GPT-2,GPT-2,0.124,base
@@ -144,10 +153,14 @@ fig_patching <- function() {
     geom_hline(yintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
     geom_linerange(aes(ymin = lo, ymax = hi), linewidth = 0.4, alpha = 0.7, position = pd) +
     geom_point(aes(shape = family), fill = "white", size = 1.5, stroke = 0.6, position = pd) +
-    scale_colour_manual(values = c(BLUE, VERM), name = "Replaced") + scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
-    x_params + coord_cartesian(ylim = c(-0.4, 1.9)) +
+    annotate("text", x = 1.3, y = 1.5, hjust = 0, label = "main-clause states\nreplaced", colour = VERM, size = 2.9, family = FONT,
+             lineheight = 0.85) +
+    annotate("text", x = 1.3, y = -0.22, hjust = 0, label = "noun-phrase states\nreplaced", colour = BLUE, size = 2.9, family = FONT,
+             lineheight = 0.85) +
+    scale_colour_manual(values = c(BLUE, VERM), guide = "none") + scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
+    x_params + coord_cartesian(ylim = c(-0.4, 1.95)) +
     labs(x = "Parameters (billions)", y = "Residue retained") +
-    theme_paper() + theme(legend.position = c(0.02, 0.98), legend.justification = c(0, 1), legend.background = element_blank())
+    theme_paper()
   b0 <- fread(file.path(R, "E013/summary_b.csv"))[measure == "L" & grepl("__layers$", run)]
   b0[, model := sub("__layers", "", run)]
   first <- c(rho_NP = 0, rho_NPfrom0.25 = 0.25, rho_NPfrom0.5 = 0.5, rho_NPfrom0.75 = 0.75)
