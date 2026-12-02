@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E003_gp_S,qwen2.5-7b-instruct,(Intercept),0.613931771312732,0.215700246185691,65.9689693757295,0.183268553478027,1.04459498914744,0.00588959834475233,FALSE,7592,168,48

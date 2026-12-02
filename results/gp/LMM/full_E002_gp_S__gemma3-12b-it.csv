@@ -1,0 +1,2 @@
+analysis,model,cell_contrast,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+full_E002_gp_S,gemma3-12b-it,0.143985157117584,verb:comma,0.139206062457308,0.143111439914889,169.593496921705,-0.143303165400918,0.421715290315534,0.332082302382024,FALSE,32724,"",93,93

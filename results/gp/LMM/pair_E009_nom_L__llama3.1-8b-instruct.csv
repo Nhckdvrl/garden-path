@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E009_nom_L,llama3.1-8b-instruct,(Intercept),0.766380112122896,0.0986293531013541,136.390301545327,0.571339582103368,0.961420642142423,1.69350881984967e-12,FALSE,8181,93,93

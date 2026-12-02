@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+e006_errcont,qwen2.5-0.5b,xw,-0.0276091695763357,0.0178643174616766,396.594519886052,-0.062729766982218,0.00751142782954658,0.123024719677685,TRUE,21218,boundary (singular) fit: see help('isSingular'); ,79,45

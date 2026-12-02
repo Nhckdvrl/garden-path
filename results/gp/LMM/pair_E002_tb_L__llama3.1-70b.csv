@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E002_tb_L,llama3.1-70b,(Intercept),1.27312908578957,0.119928631829699,160.413439664,1.03628649523229,1.50997167634684,2.83135186837372e-20,FALSE,8181,93,93

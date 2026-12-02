@@ -1,0 +1,2 @@
+analysis,model,cell_contrast,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+full_E005_gp_L,qwen3-32b,0.331186971816973,verb:comma,0.330450065069274,0.108301037746679,49.2448571039308,0.112838350594458,0.548061779544089,0.00366602265886874,TRUE,17076,boundary (singular) fit: see help('isSingular'); ,48,93

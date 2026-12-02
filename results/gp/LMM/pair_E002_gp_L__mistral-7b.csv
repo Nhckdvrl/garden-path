@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E002_gp_L,mistral-7b,(Intercept),0.858810434754826,0.11591389553423,128.105205654116,0.629456785963302,1.08816408354635,1.51600329275774e-11,FALSE,8181,93,93

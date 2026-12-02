@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E005_tb_L,qwen3-8b-base,(Intercept),0.954314312006916,0.167761616802606,56.1859539120119,0.618271952975467,1.29035667103836,4.81101215854306e-07,FALSE,4269,48,93

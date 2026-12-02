@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E011_gp_L,gemma3-12b-it,(Intercept),1.04853241821279,0.198913617304759,106.796071135384,0.654200760216411,1.44286407620917,7.11315026772872e-07,FALSE,7123,81,93

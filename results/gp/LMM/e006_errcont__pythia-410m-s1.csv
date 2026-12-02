@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+e006_errcont,pythia-410m-s1,xw,0.00484982143481122,0.0105868075884032,413.178764078787,-0.0159608998610558,0.0256605427306783,0.647121097412074,TRUE,21218,boundary (singular) fit: see help('isSingular'); ,79,45

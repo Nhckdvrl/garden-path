@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E002_tb_L,gemma2-9b,(Intercept),1.02943463211104,0.112939092693961,143.330428420077,0.806193200500718,1.25267606372135,6.39241639597667e-16,FALSE,8181,93,93

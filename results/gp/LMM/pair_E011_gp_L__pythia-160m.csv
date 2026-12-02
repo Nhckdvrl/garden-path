@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E011_gp_L,pythia-160m,(Intercept),0.0396730076119704,0.0801921976863176,90.9008185831564,-0.119621283371459,0.1989672985954,0.621988558634,FALSE,7123,81,93

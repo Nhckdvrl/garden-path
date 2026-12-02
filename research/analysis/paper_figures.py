@@ -1,6 +1,6 @@
 """Paper figures (static PDF). Palette validated with the dataviz validator (blue/orange/aqua, light mode).
 
-fig_residue.pdf : per-model residue A_L on three item sets (left) and free-generation A_gen (right).
+fig_residue.pdf : per-model verb x comma interaction on L on three item sets (left) and in sampled text (right).
 fig_patching.pdf: E013 retained fraction rho on L for NP vs MC patches (left) and E013b depth (right).
 """
 import re
@@ -38,28 +38,28 @@ def ylabels(ax, models):
 
 
 def fig_residue():
-    rs = pd.read_csv(T / "residue_sets.csv")
-    rs = rs[rs.stat == "A_L"]
-    g = pd.read_csv(R / "E012/summary_v1.csv")
-    g = g[g.stat == "A_gen"].set_index("model")
-    models = [m for m in ORDER if m in set(rs.model)]
+    """Verb x comma interaction per model (linear mixed models, research/analysis/lmm) on three item sets, and the
+    same interaction on sampled continuations (logistic mixed model, log-odds)."""
+    lm = pd.read_csv(T / "lmm_models.csv")
+    models = [m for m in ORDER if m in set(lm[lm.analysis.isin(["full_E002_gp_L", "full_E003_gp_L"])].model)]
     fig, (a, b) = plt.subplots(1, 2, figsize=(6.3, 3.35), gridspec_kw={"width_ratios": [1.6, 1]}, sharey=True)
-    for k, (s, col, lab) in enumerate((("E002", BLUE, "discovery (93 fam.)"), ("E005", ORANGE, "held-out (48 fam.)"),
-                                       ("E003_christianson", AQUA, "Christianson (42 items x 4 cells)"))):
-        d = rs[rs.set == s].set_index("model")
-        ys = [i + (k - 1) * 0.24 for i, m in enumerate(models) if m in d.index]
+    for k, (s, col, lab) in enumerate((("full_E002_gp_L", BLUE, "discovery (93 fam.)"), ("full_E005_gp_L", ORANGE, "held-out (48 fam.)"),
+                                       ("full_E003_gp_L", AQUA, "Christianson (42 items x 4 cells)"))):
+        d = lm[lm.analysis == s].set_index("model")
         ms = [m for m in models if m in d.index]
+        ys = [models.index(m) + (k - 1) * 0.24 for m in ms]
         a.errorbar(d.loc[ms, "est"], ys, xerr=[d.loc[ms, "est"] - d.loc[ms, "lo"], d.loc[ms, "hi"] - d.loc[ms, "est"]],
                    fmt="o", ms=3, color=col, ecolor=col, elinewidth=0.9, capsize=0, label=lab)
     ylabels(a, models)
-    a.set_xlabel(r"residue $A_L$ (nats)")
+    a.set_xlabel(r"verb $\times$ comma interaction on $L$ (nats)")
     a.legend(frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=7)
+    g = lm[lm.analysis == "gen_v1"].set_index("model")
     ms = [m for m in models if m in g.index]
     ys = [models.index(m) for m in ms]
     b.errorbar(g.loc[ms, "est"], ys, xerr=[g.loc[ms, "est"] - g.loc[ms, "lo"], g.loc[ms, "hi"] - g.loc[ms, "est"]],
                fmt="o", ms=3, color=BLUE, ecolor=BLUE, elinewidth=0.9)
     ylabels(b, models)
-    b.set_xlabel(r"$A_{gen}$ (free generation)")
+    b.set_xlabel("sampled text (log-odds)")
     fig.tight_layout()
     fig.savefig(OUT / "fig_residue.pdf")
 
@@ -97,8 +97,9 @@ def fig_patching():
 
 
 def fig_slopes():
-    d = pd.read_csv(T / "item_slopes.csv")
-    t = d.pivot_table(index="model", columns=["measure", "predictor"], values="t")
+    d = pd.read_csv(T / "lmm_models.csv")
+    d = d[d.analysis.isin(["items_L", "items_S"])].assign(measure=lambda x: x.analysis.str[-1])
+    t = d.pivot_table(index="model", columns=["measure", "term"], values="t")
     models = [m for m in ORDER if m in t.index]
     fig, axes = plt.subplots(1, 2, figsize=(6.3, 3.0), sharey=True)
     for ax, v, title in zip(axes, ("L", "S"), ("production-like $L$", "comprehension-like $S$")):
@@ -110,7 +111,7 @@ def fig_slopes():
         for x in (-1.96, 1.96):
             ax.axvline(x, color="#bbbbbb", lw=0.6, ls=":")
         ax.set_title(title, fontsize=8, color=INK)
-        ax.set_xlabel("item-level slope ($t$)")
+        ax.set_xlabel("$t$ of the family predictor")
     axes[1].tick_params(labelleft=False)
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, frameon=False, loc="upper center", ncol=2, fontsize=7)
@@ -145,25 +146,18 @@ def fig_generation():
 
 
 def fig_generation_col():
-    """Single-column version: raw GP-CUE contrast, the same without self-written garden-path completions,
-    and the controlled A_gen (values from review_checks.py / E012 summary)."""
-    import json as _json
-    g = pd.read_csv(R / "E012/summary_v1.csv").pivot_table(index="model", columns="stat", values="est")
-    rows = {}
-    for f in sorted(R.glob("E012/*.coded.csv.gz")):
-        t = f.name[: -len(".coded.csv.gz")]
-        c = pd.read_csv(f, sep="\t", quoting=3, keep_default_na=False, usecols=["cond", "cls_v1", "gp_v1"])
-        c = c[c.cls_v1 != "AMBIG"]
-        tr = lambda x: (x.cls_v1 == "TRANS").mean()  # noqa: E731
-        k = c[c.gp_v1.astype(str).isin(["0", "False", "0.0"])]
-        rows[t] = tr(k[k.cond == "GP"]) - tr(k[k.cond == "CUE"])
-    models = [m for m in ORDER if m in g.index]
+    """Single-column version: raw GP-CUE contrast, the same without self-written garden-path completions, and the
+    verb x comma interaction, as differences in the proportion of transitive continuations (descriptive values
+    stored with the logistic mixed models in lmm_models.csv)."""
+    lm = pd.read_csv(T / "lmm_models.csv")
+    pp = {a: lm[lm.analysis == a].set_index("model").pp / 100 for a in ("genraw_v1", "genraw_v1_nogp", "gen_v1")}
+    models = [m for m in ORDER if m in pp["gen_v1"].index]
     fig, ax = plt.subplots(figsize=(3.15, 2.7))
-    for k, (vals, col, lab, mk) in enumerate((([g.loc[m, "vG"] for m in models], ORANGE, "raw GP $-$ comma", "o"),
-                                              ([rows[m] for m in models], "#888888", "raw, without self-written GP sentences", "s"),
-                                              ([g.loc[m, "A_gen"] for m in models], BLUE, "controlled $A_{gen}$", "D"))):
+    for k, (a, col, lab, mk) in enumerate((("genraw_v1", ORANGE, "raw GP $-$ comma", "o"),
+                                           ("genraw_v1_nogp", "#888888", "raw, without self-written GP sentences", "s"),
+                                           ("gen_v1", BLUE, r"verb $\times$ comma interaction", "D"))):
         ys = [i + (k - 1) * 0.22 for i in range(len(models))]
-        ax.scatter(vals, ys, s=12, color=col, marker=mk, label=lab, zorder=3)
+        ax.scatter([pp[a][m] for m in models], ys, s=12, color=col, marker=mk, label=lab, zorder=3)
     ylabels(ax, models)
     ax.tick_params(axis="y", labelsize=7)
     ax.set_xlabel("difference in proportion transitive", fontsize=7)
@@ -174,8 +168,7 @@ def fig_generation_col():
 
 if __name__ == "__main__":
     fig_patching()
-    if (T / "residue_sets.csv").exists():
-        fig_residue()
+    fig_residue()
     fig_slopes()
     fig_generation()
     fig_generation_col()

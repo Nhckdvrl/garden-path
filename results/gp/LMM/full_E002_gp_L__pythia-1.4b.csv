@@ -1,0 +1,2 @@
+analysis,model,cell_contrast,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+full_E002_gp_L,pythia-1.4b,0.454773587000145,verb:comma,0.453206284382069,0.0668475461796225,148.644568014775,0.321112066268368,0.58530050249577,2.64795013689163e-10,FALSE,32724,"",93,93

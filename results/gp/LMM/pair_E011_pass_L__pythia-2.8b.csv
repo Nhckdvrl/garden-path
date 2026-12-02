@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E011_pass_L,pythia-2.8b,(Intercept),-0.693389801092695,0.0671861457442073,148.966994969341,-0.826150751261224,-0.560628850924166,3.5638459057745e-19,FALSE,7123,81,93

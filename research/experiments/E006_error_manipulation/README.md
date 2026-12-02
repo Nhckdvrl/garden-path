@@ -43,3 +43,11 @@ The gp_strength effect is so far **between-family** (correlational). Families di
 
 - Robustness: generated-only variants (t = −5.2 / −4.9 / −3.3); naturalness covariate (−5.8 / −6.2 / −3.6); auxiliary-first covariate (−5.0 / −4.6 / −3.8); lexical-verb-only variants (−4.1 / −4.0 / −2.8). Auxiliary-initial continuations carry somewhat more residue (t_aux > 0); not interpreted.
 - Whole-continuation surprisal (`err_cont`) predicts weakly or not at all. The effective error is local to the disambiguation point.
+
+**2026-12-02 (mixed-effects re-analysis, `research/analysis/lmm/`, analysis `e006_err`):** all seven planned models.
+Mistral-7B and Pythia-2.8B had been scored but were never analysed; both are in the "discovery b_gp < 0" group.
+Within-family effect of the error on the residue on S (interaction score ~ within-family error, random intercepts and
+slopes by family, random intercepts by target and by variant): t = −6.5 (Llama-3.2-3B), −6.5 (Qwen2.5-0.5B),
+−5.5 (Mistral-7B), −5.0 (Pythia-1.4b), −4.8 (Pythia-2.8b); −1.0 (GPT-2), −1.4 (Pythia-410m). The prediction holds in all
+five models of the predicted group.
+

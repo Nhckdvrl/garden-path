@@ -1,0 +1,2 @@
+analysis,model,cell_contrast,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+full_E003_gp_L,qwen3-1.7b-base,1.30609078308626,verb:comma,1.31152811962069,0.136851390949273,60.5075711777912,1.03783180277892,1.58522443646247,9.58667768944284e-14,FALSE,30368,"",168,48

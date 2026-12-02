@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E009_nom_L,qwen3-1.7b-base,(Intercept),0.949945285712855,0.0931112353971611,168.0427502688,0.766126802922958,1.13376376850275,2.52904494428911e-19,FALSE,8181,93,93

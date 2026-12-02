@@ -1,0 +1,2 @@
+analysis,model,n_models,sd_model,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+pooled_E011_pass_L,pooled,22,0.317062671858095,(Intercept),0.0134696901642388,0.0798436835302199,36.2488779588105,-0.148422210422088,0.175361590750565,0.866969860854869,FALSE,156706,"",81,93

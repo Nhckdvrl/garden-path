@@ -1,0 +1,2 @@
+analysis,model,cell_contrast,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+full_E003_gp_L,pythia-160m,0.265875013639855,verb:comma,0.256337279840965,0.0845737245241847,51.5253533018438,0.0865904658805705,0.426084093801359,0.00380827786881779,TRUE,30368,boundary (singular) fit: see help('isSingular'); ,168,48

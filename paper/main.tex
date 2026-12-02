@@ -40,7 +40,7 @@ Reading \ex{While the man hunted the deer ran into the woods} requires giving up
 People who have just read such a sentence still produce more transitive structures, so the abandoned analysis primes later language.
 We ask whether language models keep using an analysis they have abandoned, and what in the model carries it.
 In 24 open models from 124M to 70B parameters, a garden-path sentence leaves two traces in the context.
-A residue of the abandoned analysis raises later object attachment, by about three quarters of the effect of a sentence in which the noun phrase really is an object, and it appears in sampled text, on held-out and human-normed items and for a second type of garden path.
+A residue of the abandoned analysis raises later object attachment, by about 70\% of the effect of a sentence in which the noun phrase really is an object, and it appears in sampled text, on held-out and human-normed items and for a second type of garden path.
 An adaptation toward the resolved structure scales with the sentence's disambiguation error and acts mainly on comprehension-like measures.
 Activation patching separates the two.
 Later text reads the residue from the role information in the noun phrase's states, which were computed under the object analysis before the disambiguation, and replacing these states removes almost all of the residue in the 32B and 70B models.
@@ -104,9 +104,9 @@ Human data show only the net result.
 LMs let us measure the effect of a garden-path prime on later text, relate it to the strength of the abandoned analysis and to the disambiguation error, and locate in the context what carries each part.
 
 We pair garden-path primes from five published item sets with target fragments and measure how a prime changes a production-like quantity, the preference for attaching the target's noun phrase as an object, and a comprehension-like quantity, the surprisal of the disambiguating word in a garden-path target.
-Across 24 models we compare primes matched for punctuation and verb, fix the predictions of each confirmatory experiment before collecting its data, and use activation patching to locate the effects inside the prime.
+Across 24 models we cross the prime's verb with the comma after it, fix the predictions of each confirmatory experiment before collecting its data, and use activation patching to locate the effects inside the prime.
 
-A garden-path prime raises later object attachment by about three quarters of the effect of a prime whose noun phrase really is an object, and most of this residue requires a noun phrase that could have been an object.
+A garden-path prime raises later object attachment by about 70\% of the effect of a prime whose noun phrase really is an object, and most of this residue requires a noun phrase that could have been an object.
 The same prime produces an adaptation toward the resolved structure that grows with its disambiguation error and acts mainly on the comprehension-like measure, and patching shows that later text reads the two from different positions of the prime.
 To see how far the persistence extends, we also test statements that a later sentence corrects.
 The overridden value keeps influencing later predictions, but through a different route than the garden path.
@@ -193,30 +193,26 @@ The comprehension-like measure $S$ is the surprisal of the first word of the tar
 A high $S$ means that the model expected $n$ to be an object.
 For sampled production, the model continues \ex{While}~$s$~$v$, and a rule system over part-of-speech tags codes whether the continuation attaches a noun phrase as an object (Appendix~\ref{app:coding}).
 
-\paragraph{The residue contrast.}
+\paragraph{Design.}
 Comparing \cond{gp} with \cond{cue} confounds the abandoned analysis with the comma, and comparing \cond{gp} with \cond{nb} confounds it with the verb.
-For any measure $X$ we use
-\begin{equation}
-A_X = \big(X_{\cond{gp}} - X_{\cond{nb}}\big) - \big(X_{\cond{cue}} - X_{\cond{nc}}\big),
-\label{eq:A}
-\end{equation}
-where $X_c$ is the mean of $X$ over prime families and targets after primes of condition $c$.
-Within each bracket the two primes have the same punctuation, and across brackets the same verbs.
-$A_X$ is therefore the part of the prime's effect that requires both a missing comma and a verb that can take an object, the condition under which the object analysis is built and then abandoned.
-The same contrast with \cond{tb} in place of \cond{gp}, $A_X^{\cond{tb}}$, measures the effect of a noun phrase that really is an object, and we report $r=A_X/A_X^{\cond{tb}}$ as the size of the residue relative to it.
+We cross the two factors, as in the NP/Z test suites of SyntaxGym \citep{hu2020}.
+The prime's verb is optionally transitive (\cond{gp}, \cond{cue}) or intransitive (\cond{nb}, \cond{nc}), and a comma after it is absent (\cond{gp}, \cond{nb}) or present (\cond{cue}, \cond{nc}).
+The object analysis is built and then abandoned only when the verb can take an object and no comma closes the clause, so we measure its residue as the verb $\times$ comma interaction on the target measure.
+With \cond{tb} in place of \cond{gp}, the same interaction gives the effect of a noun phrase that really is the object.
 
 \paragraph{Models and inference.}
 We use 24 open-weight causal LMs from the GPT-2, Pythia, Llama, Mistral, Gemma and Qwen families, base and instruction-tuned, between 124M and 70B parameters and including one mixture-of-experts model (Appendix~\ref{app:models}).
 22 of them enter every priming experiment, and two more enter the \citet{christianson2001} set.
 Scoring uses exact log-probabilities without chat templates, and sampling uses temperature 1 without truncation.
-Intervals come from a two-way bootstrap that resamples prime families and target families independently.
-For averages across models, each bootstrap draw applies the same resampled families to every model, which keeps the dependence that arises because all models see the same items.
+For each model and measure we fit a linear mixed-effects model with sum-coded verb and comma factors, their interaction, and crossed random effects for prime and target families with random slopes for both factors and their interaction \citep{baayen2008,barr2013}.
+Sampled continuations are analysed with the corresponding logistic model \citep{jaeger2008}.
+Estimates across models come from one model over all models (Appendix~\ref{app:stats}).
 For every confirmatory experiment we fixed predictions and analysis in a dated record before collecting its data, and Appendix~\ref{app:prereg} lists every outcome.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_residue}
-\caption{The residue of the abandoned object analysis. Left: $A_L$ (Eq.~\ref{eq:A}) per model on the discovery, held-out and \citet{christianson2001} item sets. Right: the same contrast on sampled completions, as a difference in the proportion of transitive continuations. Error bars are 95\% intervals from a two-way bootstrap over prime and target families. Models are ordered by size.}
+\caption{The residue of the abandoned object analysis. Left: verb $\times$ comma interaction on $L$ per model on the discovery, held-out and \citet{christianson2001} item sets. Right: the same interaction on sampled completions, in log-odds of a transitive continuation. Error bars are 95\% confidence intervals from linear and logistic mixed-effects models with crossed random effects for prime and target families. Models are ordered by size.}
 \label{fig:residue}
 \end{figure*}
 
@@ -225,17 +221,17 @@ For every confirmatory experiment we fixed predictions and analysis in a dated r
 
 \paragraph{The residue in production.}
 After a garden-path prime, models prefer object attachment in the target more than the controls predict (Figure~\ref{fig:residue}).
-On the discovery set $A_L$ is positive in all 22 models and excludes zero in 21, with Pythia-160M as the exception.
-Averaged over models it is 0.72 nats, which is 76\% of $A_L^{\cond{tb}}$, the effect of a prime whose noun phrase really is the object.
-The residue replicates on the held-out families, where it is positive in all 22 models (20 with intervals above zero) with a median of 0.36 nats, and on the items of \citet{christianson2001}, where it is positive in all 24 models with a median of 1.05 nats.
+On the discovery set the verb $\times$ comma interaction is positive in all 22 models and excludes zero in all but Pythia-160M.
+Across models it is 0.71 nats (95\% CI 0.50 to 0.92), and in the median model it is 72\% of the interaction for a prime whose noun phrase really is the object.
+The residue replicates on the held-out families, where it is positive in all 22 models (20 with intervals above zero) with a median of 0.35 nats, and on the items of \citet{christianson2001}, where it excludes zero in all 24 models with a median of 1.06 nats.
 
 \paragraph{Punctuation habits.}
 A comma-less prime is unusual in written text, and a model could learn from it that this writer omits commas after verbs that can take objects.
 Such a habit would raise $L$ without any object analysis.
 The \cond{nom} prime keeps the verb and the missing comma of \cond{gp} but replaces the noun phrase with the nominative pronoun \ex{they}, which cannot be an object.
 If the residue were a punctuation habit, \cond{gp} and \cond{nom} would prime alike.
-Instead, the contrast of Equation~\ref{eq:A} with \cond{nom} and its intransitive counterpart in place of \cond{cue} and \cond{nc} is positive in all 22 models (21 significant, 0.47 nats on average), and across families it grows with the model's expectation of an object after the ambiguous verb in all 22 models.
-The case contrast is two thirds of the comma contrast (0.47 against 0.72 nats), so most of the residue requires a noun phrase that could be an object, and the rest follows from the object expected after the verb.
+Instead, the same interaction with \cond{nom} and its intransitive counterpart in place of \cond{cue} and \cond{nc} is positive in all 22 models (21 significant, 0.49 nats across models), and across prime families it grows with the model's expectation of an object after the ambiguous verb in 20 of 22 models.
+The case contrast is two thirds of the comma contrast (0.49 against 0.71 nats), so most of the residue requires a noun phrase that could be an object, and the rest follows from the object expected after the verb.
 
 \paragraph{Local string overlap.}
 The string \ex{hunted the deer} might prime \ex{washed the baby} by local coherence, as it disrupts human reading even where the grammar excludes an object reading \citep{tabor2004}.
@@ -246,21 +242,21 @@ In these models a locally computed object reading of the string also leaves a tr
 
 \paragraph{Sampled production.}
 We sampled two continuations of every target fragment after every prime in 12 models, about 57,000 prompts per model.
-The residue appears in the proportion of transitive continuations in 11 of 12 models with the pre-specified coding and in all 12 with a refined coding, by 5.0 percentage points on average (Figure~\ref{fig:residue}, right).
-Its size across models followed $A_L$ in the eight models available when we specified this prediction (Spearman $\rho=0.81$), and the relation is weaker across all twelve ($\rho=0.48$).
-The human raw contrast between garden-path and comma primes was 4.5 points \citep{vangompel2006}, a statistic that cannot be compared directly with LMs (\S\ref{sec:transfer}).
+The interaction on transitive continuations excludes zero in all models but Llama-3.2-3B under both the pre-specified and a refined coding, 5.3 percentage points on average (Figure~\ref{fig:residue}, right).
+Its size across models followed the residue on $L$ in the eight models available when we specified this prediction (Spearman $\rho=0.81$), and the relation is weaker across all twelve ($\rho=0.48$).
+The human raw contrast between garden-path and comma primes was 4.5 points \citep{vangompel2006}, which LMs do not reproduce for reasons given in \S\ref{sec:transfer}.
 
 \paragraph{A second garden path.}
 In an NP/S garden path (\ex{The student forgot the solution was in the back of the book}) the noun phrase is also first analysed as an object.
-We built the same contrast for 64 NP/S families, with \ex{that} as the disambiguating cue and a verb that takes only a clausal complement (\ex{hoped}) as the control, and measured it on the NP/Z targets.
-The residue is positive in 19 of 22 models (sign test $p<0.001$) with a pooled value of 0.03 nats.
-It is smaller than for NP/Z primes because the prime and target structures differ, and even a real object in an NP/S prime moves the NP/Z targets only by 0.03 to 0.20 nats.
+We built the same design for 64 NP/S families, with \ex{that} in place of the comma and a verb that takes only a clausal complement (\ex{hoped}) in place of the intransitive verb, and measured it on the NP/Z targets.
+The residue is positive in 19 of 22 models and 0.03 nats across models (95\% CI 0.01 to 0.05).
+It is small because the prime and target structures differ, and even a real object in an NP/S prime moves the NP/Z targets by only 0.07 nats.
 
 \section{Two Effects with Opposite Signs}
 \label{sec:twoforces}
 
 
-On the comprehension-like measure the residue is small on average (0.05 nats over 22 models) and varies in sign, significantly positive in five models and significantly negative in four.
+On the comprehension-like measure the residue is small across models (0.05 nats, 95\% CI $-0.12$ to 0.21) and varies in sign, significantly positive in four models and significantly negative in four.
 A negative value means that after a garden-path prime the model expects an object less than the controls predict.
 This is what an adaptation toward the resolved structure would produce, and it suggests that a second effect of the prime offsets the residue.
 
@@ -269,14 +265,14 @@ The two accounts of priming tie the effect of a prime to different properties.
 Residual activation depends on how strongly the abandoned analysis was built, which we measure as the model's expectation of an object after the ambiguous verb, $\log P(\text{\ex{the}}) - \log P(\text{\ex{,}})$.
 Error-driven learning depends on the error at the disambiguation, which we measure as the garden-path strength of the prime, the surprisal of its disambiguating word without the comma minus that with the comma.
 The two predictors are only weakly correlated (median $r=0.22$).
-In a regression of the family-level residue on both (Figure~\ref{fig:slopes} in Appendix~\ref{app:stats}), object expectation raises the residue on both measures in all 22 models.
+With both predictors added to the mixed model as properties of the prime family (Figure~\ref{fig:slopes} in Appendix~\ref{app:stats}), object expectation raises the residue on both measures in all 22 models.
 Garden-path strength lowers the residue on $S$ in 21 of 22 models, in all 22 when the family's adaptation to the missing comma enters as a covariate (19 significant), whereas on $L$ it raises the residue in most models.
-The error effect is specific to garden-path resolutions: on the comma version of the same target, where the disambiguating word is expected, garden-path strength has little effect (median $t=-0.6$, against $-2.8$ on $S$), so the adaptation is not a general loss of confidence after a surprising prime.
+The error effect is specific to garden-path resolutions: on the comma version of the same target, where the disambiguating word is expected, garden-path strength has little effect (median $t=-0.7$, against $-2.6$ on $S$), so the adaptation is not a general loss of confidence after a surprising prime.
 
 \paragraph{Causal tests.}
 Garden-path strength varies between families together with other properties.
 To manipulate it within a family, we kept each prime up to the noun phrase fixed, which fixes the object analysis, and varied only its continuation, which changes the surprisal at the disambiguation.
-More surprising disambiguations reduce the residue on $S$, with $t$ values between $-4.1$ and $-6.4$ in the three models whose between-family analysis had shown an error effect, and near zero in the two models in which it had not.
+More surprising disambiguations reduce the residue on $S$, with $t$ values between $-4.8$ and $-6.5$ in the five models whose between-family analysis had shown an error effect, and $-1.0$ and $-1.4$ in the two models in which it had not.
 Surprisal summed over the whole continuation predicts little, so the relevant error is the one at the disambiguation point.
 On the items of \citet{christianson2001}, where plausibility changes only the main-clause continuation, the same within-family relation is negative in all ten models that pass the comprehension controls of \S\ref{sec:transfer}.
 The residue is tested causally by the patching experiments of \S\ref{sec:mechanism} (see Appendix~\ref{app:e014} for a behavioural manipulation).
@@ -291,7 +287,7 @@ Human studies examine these two effects in separate paradigms \citep{vangompel20
 We tested the two item-level relations on $S$ for two further constructions with targets of the same construction.
 For NP/S garden paths neither relation appeared.
 For main-verb/reduced-relative garden paths the error relation appeared in six of nine models and the commitment relation in none.
-NP/S reanalysis keeps the noun phrase inside the verb's complement, whereas NP/Z and main-verb/reduced-relative reanalysis remove a committed attachment \citep{sturt1996}, which may explain why only the latter produce an adaptation, while the NP/S residue of \S\ref{sec:residue} shows that the abandoned object analysis persists in both.
+NP/S reanalysis keeps the noun phrase inside the verb's complement, whereas NP/Z and main-verb/reduced-relative reanalysis remove a committed attachment \citep{sturt1996}, which may explain why only the latter produce an adaptation, although the abandoned object analysis persists in both (\S\ref{sec:residue}).
 
 \section{Where the Residue Lives}
 \label{sec:mechanism}
@@ -303,8 +299,8 @@ If the residue is read from the noun-phrase states, replacing them with states c
 \paragraph{Patching design.}
 At every layer, the residual-stream states of the noun-phrase tokens in \cond{gp} are replaced with the states of the same tokens in \cond{cue}, where the comma has already made the noun phrase a subject, and the rest of the prime is recomputed.
 The target then attends to a mixture of the original and this counterfactual prime: counterfactual keys and values at the noun phrase (NP), at the main clause \ex{ran into the woods.} (MC), or at both, and original ones elsewhere.
-The same procedure applied to \cond{nb} with \cond{nc} as donor estimates what the replacement does by importing information about the comma, and Equation~\ref{eq:A} subtracts it.
-We report the retained residue $\rho = A_L^{\text{patched}}/A_L$ and the change $\Delta = A_S^{\text{patched}} - A_S$ for nine models between 1.4B and 70B parameters.
+The same procedure applied to \cond{nb} with \cond{nc} as donor estimates what the replacement does by importing information about the comma, and the verb $\times$ comma interaction subtracts it.
+We report the fraction $\rho$ of the residue on $L$ that remains after patching and the change $\Delta$ of the residue on $S$ for nine models between 1.4B and 70B parameters.
 
 \begin{figure*}[t]
 \centering
@@ -314,8 +310,8 @@ We report the retained residue $\rho = A_L^{\text{patched}}/A_L$ and the change 
 \end{figure*}
 
 \paragraph{The residue is read from the noun phrase.}
-Replacing the noun-phrase states leaves 0.01 to 0.71 of the residue (pooled 0.37), and nothing beyond the interval bounds of 0.21 and 0.22 in Qwen2.5-32B and Llama-3.1-70B (Figure~\ref{fig:mech}, left).
-Replacing the main-clause states leaves it largely intact (pooled 1.01), and in every model the noun phrase carries more of the residue than the main clause.
+Replacing the noun-phrase states leaves 0.01 to 0.71 of the residue (median 0.39), and nothing beyond the interval bounds of 0.21 and 0.22 in Qwen2.5-32B and Llama-3.1-70B (Figure~\ref{fig:mech}, left).
+Replacing the main-clause states leaves it largely intact (median 0.96), and in every model the noun phrase carries more of the residue than the main clause.
 With \cond{nb} as donor, where \ex{the deer} follows an intransitive verb without a comma, the retained fraction is still 0.04 to 0.47 in the seven models tested, so the effect is not imported information about the comma.
 Replacing the noun-phrase states only in the upper half of the network has no effect in Llama-3.1-8B-Instruct and Mistral-7B, and only in the upper quarter none in Qwen2.5-7B (Figure~\ref{fig:mech}, right).
 Later text thus reads the abandoned analysis from the noun phrase's keys and values in the lower and middle layers.
@@ -348,20 +344,19 @@ Overridden content thus persists in both settings, and whether it is read from w
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_generation_col}
-\caption{Sampled production after garden-path primes. The raw contrast with comma primes used in the human study (orange) is negative in most Llama and Qwen models. Without the completions that are themselves comma-less garden-path sentences it is positive in every model (gray), and so is the controlled residue $A_{gen}$ (blue).}
+\caption{Sampled production after garden-path primes. The raw contrast with comma primes used in the human study (orange) is negative in most Llama and Qwen models. Without the completions that are themselves comma-less garden-path sentences it is positive in every model (gray), and so is the verb $\times$ comma interaction (blue).}
 \label{fig:generation}
 \end{figure}
 
 \paragraph{The raw statistic reverses.}
 The human study compared transitive completions after \cond{gp} and \cond{cue} primes.
-In LMs this contrast is reliably positive in only 4 of 12 models and significantly negative in 7 of the 8 Llama and Qwen models, most strongly in Llama-3.1-70B, where garden-path primes lower the proportion of transitive completions by 17.6 points (Figure~\ref{fig:generation}).
+In LMs this contrast is reliably positive in only 4 of 12 models and significantly negative in 7 of the 8 Llama and Qwen models, most strongly in Llama-3.1-70B, where garden-path primes lower the proportion of transitive completions by 17.5 points (Figure~\ref{fig:generation}).
 After a garden-path prime, up to 29\% of completions are themselves comma-less garden-path sentences, against 0.2\% to 2.4\% after a comma prime.
-These completions produce the resolved structure of the prime, a new clause after an object-less verb, in the prime's comma-less style.
-They are the adaptation of \S\ref{sec:twoforces} expressed in production, and the raw contrast counts them as evidence against the residue.
+They express the adaptation of \S\ref{sec:twoforces} in production, a new clause after an object-less verb in the prime's comma-less style, and the raw contrast counts them as evidence against the residue.
 Across models, the more such completions a model writes, the more negative its raw contrast ($\rho=-0.82$).
 Without them, the raw contrast is positive in all 12 models (median 10 points).
 Human participants completed the fragments aloud, without punctuation.
-Matching primes for punctuation, as Equation~\ref{eq:A} does, is necessary to transfer the paradigm.
+Crossing the comma with the verb, as in our design, is necessary to transfer the paradigm.
 
 \paragraph{Lingering comprehension is a different measure.}
 LMs answer \ex{Did the man hunt the deer?} with yes after the garden-path sentence much more often than after its comma version, and more so when the ambiguous region is longer, as human readers do \citep{christianson2001}.
@@ -386,7 +381,7 @@ For human research, varying only the continuation of a fixed garden-path prefix 
 We study English NP/Z garden paths in depth and NP/S and main-verb/reduced-relative garden paths in single experiments, so other languages and ambiguity types may behave differently.
 Our models are open-weight models up to 70B parameters, because the analyses require exact log-probabilities and access to internal states, and closed models were not tested.
 The behavioural manipulation of the abandoned analysis (Appendix~\ref{app:e014}) did not pass its pre-specified check, so the causal evidence for the residue comes from patching and the role-direction intervention, which were run on six to nine of the 24 models.
-The contrast of Equation~\ref{eq:A} was defined after inspecting the first two models of the discovery set, and its confirmation rests on held-out items, a prospective test and pre-specified predictions, some of which failed (Appendix~\ref{app:prereg}).
+The verb $\times$ comma design was adopted after inspecting the first two models of the discovery set, and its confirmation rests on held-out items, a prospective test and pre-specified predictions, some of which failed (Appendix~\ref{app:prereg}).
 The overridden statements are templated, and one pre-specified prediction about their mechanism failed, which led to the different-carrier interpretation of \S\ref{sec:facts}.
 The coding of sampled completions is rule-based and was checked against gold sentences and by one annotator on a sample of generations.
 We derive a prediction for human readers but do not test it.

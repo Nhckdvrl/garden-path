@@ -44,3 +44,15 @@ Before study execution, identify available community stimuli, independent family
 ## Criterion for a research story
 
 The result should make an expert say **“that changes how I understand the phenomenon”**, not merely “that is another condition/benchmark where accuracy dropped.” Require a substantive rival explanation rejected by **new evidence**, and ideally predict when an error occurs/does not occur. If the result is only a tool-specific correlation, it remains a measurement observation.
+
+## 2026-12-02 — analysis expressed as a factorial design with mixed-effects models
+
+Feedback on the draft: the story is new, but the bespoke contrast A = (GP − NB) − (CUE − NC), the ratio r, the two-way
+bootstrap and DerSimonian–Laird pooling read as "smart but not new". A is the verb × comma interaction of the 2 × 2
+NP/Z design used in SyntaxGym (Hu et al. 2020, Appendix B.7), so the paper now presents it that way and estimates it
+with linear and logistic mixed-effects models with crossed random effects for prime and target families
+(`research/analysis/lmm/`). Estimates are unchanged in substance. Changed numbers: residue relative to a real object
+prime is reported as the median per-model ratio (0.72) instead of the DL-pooled ratio (0.76); sampled production with
+the refined coding is significant in 11/12 models (was 12/12 with the bootstrap); E006 now includes Mistral-7B and
+Pythia-2.8B, which had been scored but not analysed. Pre-registered outcomes keep their registered analysis.
+The previous paper is archived in `archive/paper_2026-12-02_before_lmm/` (git tag `paper-v1-bootstrap`).

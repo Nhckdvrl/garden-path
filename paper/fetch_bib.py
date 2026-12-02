@@ -47,6 +47,12 @@ SRC = {
     "christianson2001": ("doi", "10.1006/cogp.2001.0752", "Thematic Roles Assigned along the Garden Path Linger"),
     "slattery2013": ("doi", "10.1016/j.jml.2013.04.001", "Lingering misinterpretations of garden path sentences arise from competing syntactic representations"),
     "huang2024": ("doi", "10.1016/j.jml.2024.104510", "Large-scale benchmark yields no evidence that language model surprisal explains syntactic disambiguation difficulty"),
+    "hu2020": ("acl", "2020.acl-main.158", "A Systematic Assessment of Syntactic Generalization in Neural Language Models"),
+    "baayen2008": ("doi", "10.1016/j.jml.2007.12.005", "Mixed-effects modeling with crossed random effects for subjects and items"),
+    "barr2013": ("doi", "10.1016/j.jml.2012.11.001", "Random effects structure for confirmatory hypothesis testing: Keep it maximal"),
+    "bates2015": ("doi", "10.18637/jss.v067.i01", "Fitting Linear Mixed-Effects Models Using lme4"),
+    "kuznetsova2017": ("doi", "10.18637/jss.v082.i13", "lmerTest Package: Tests in Linear Mixed Effects Models"),
+    "jaeger2008": ("doi", "10.1016/j.jml.2007.11.007", "Categorical data analysis: Away from ANOVAs (transformation or not) and towards logit mixed models"),
     "pickering1998": ("doi", "10.1006/jmla.1998.2592", "The Representation of Verbs: Evidence from Syntactic Priming in Language Production"),
     "chang2006": ("doi", "10.1037/0033-295X.113.2.234", "Becoming syntactic"),
     "jaeger2013": ("doi", "10.1016/j.cognition.2012.10.013", "Alignment as a consequence of expectation adaptation"),
@@ -102,7 +108,7 @@ def title_of(bib):
     return re.sub(r"[{}\\]", "", bib[i + 1:j])
 
 
-PROPER = ['Mistral', 'Llama', 'Gemma', 'Qwen', 'Qwen2.5', 'Qwen3', 'Pythia', 'GPT', 'Transformer', 'Transformers', 'English', 'SyntaxGym', 'PagedAttention', 'LLMs', 'LLM', 'LM', 'LMs', 'NLP', 'RNN', 'ACT-R']
+PROPER = ['Mistral', 'Llama', 'Gemma', 'Qwen', 'Qwen2.5', 'Qwen3', 'Pythia', 'GPT', 'Transformer', 'Transformers', 'English', 'SyntaxGym', 'PagedAttention', 'LLMs', 'LLM', 'LM', 'LMs', 'NLP', 'RNN', 'ACT-R', 'lme4', 'lmerTest', 'ANOVAs']
 
 
 def protect_title(bib):
@@ -123,6 +129,9 @@ def protect_title(bib):
 def clean(bib):
     """Crossref returns HTML entities and long month names that BibTeX/LaTeX do not accept."""
     bib = bib.replace("&amp;", "\\&").replace("&lt;", "<").replace("&gt;", ">")
+    bib = re.sub(r"</?b>", "", bib)                      # JSS titles carry HTML bold tags
+    bib = re.sub(r"\n\s{8,}", " ", bib)                   # and deeply indented continuation lines
+    bib = re.sub(r",\s*(\w+)=\{", lambda m: ",\n  " + m.group(1) + " = {", bib)  # one field per line (JSS records)
     bib = re.sub(r"month\s*=\s*(\w+)", lambda m: "month = " + {"july": "jul", "june": "jun", "sept": "sep"}.get(m.group(1).lower(), m.group(1)), bib)
     return bib
 
@@ -159,7 +168,7 @@ def main():
             bad.append((key, "no bibtex returned"))
             continue
         bib = re.sub(r"^(@\w+\{)[^,]+,", lambda m: m.group(1) + key + ",", bib, count=1)
-        t = title_of(bib + "\n")
+        t = title_of(clean(bib) + "\n")
         ratio = difflib.SequenceMatcher(None, norm(exp), norm(t)[: len(norm(exp)) + 10]).ratio()
         if norm(exp) in norm(t):
             ratio = 1.0

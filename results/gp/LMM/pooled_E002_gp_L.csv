@@ -1,0 +1,2 @@
+analysis,model,n_models,sd_model,term,est,se,df,lo,hi,p,singular,n,conv,n_prime,n_target
+pooled_E002_gp_L,pooled,22,0.319103069839928,(Intercept),0.711629710840582,0.104725765277465,84.0147241862333,0.503371574890249,0.919887846790914,1.45946395783279e-09,FALSE,179982,"",93,93

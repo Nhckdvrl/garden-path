@@ -1,0 +1,2 @@
+analysis,model,term,est,se,df,lo,hi,p,singular,n,n_prime,n_target
+pair_E002_gp_S,llama3.1-8b-instruct,(Intercept),0.176644207723964,0.120857784799104,172.24921565053,-0.0619087476667228,0.415197163114651,0.145676238808337,FALSE,8181,93,93
