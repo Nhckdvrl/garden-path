@@ -79,7 +79,7 @@ Garden-path sentences make a reader build an analysis and then give it up.
 In \ex{While the man hunted the deer ran into the woods}, the noun phrase \ex{the deer} is first attached as the object of \ex{hunted}, and the verb \ex{ran} reveals that it is the subject of the main clause \citep{frazier1982}.
 In language models (LMs), which have become a standard test bed for such sentences, surprisal at the disambiguating word predicts that garden-path effects occur but underestimates their size \citep{futrell2019,vanschijndel2021,arehalli2022,huang2024}.
 Asked \ex{Did the man hunt the deer?}, they often answer yes, like human readers who keep part of the initial interpretation \citep{christianson2001,li2024incremental,amouyal2025}.
-These studies examine the garden-path sentence itself, either the difficulty of its disambiguation or the accuracy of its final interpretation.
+These studies examine the garden-path sentence itself.
 
 The abandoned analysis can also shape what comes after the sentence.
 \citet{vangompel2006} had participants read a garden-path sentence and then complete a fragment such as \ex{While the nurse washed}.
@@ -208,14 +208,14 @@ For every confirmatory experiment we fixed predictions and analysis in a dated r
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_residue}
-\caption{The residue of the abandoned object analysis in 24 models. Left: verb $\times$ comma interaction on $L$ on three item sets, with the estimate across models and its 95\% confidence interval (dashed line, gray band). Right: the same interaction on sampled continuations. Bars are 95\% confidence intervals from mixed-effects models. Open symbols mark instruction-tuned or post-trained models.}
+\caption{The residue of the abandoned object analysis in 24 models. (a)--(c): verb $\times$ comma interaction on $L$ on the discovery (93 families), held-out (48 families) and \citet{christianson2001} (42 items) sets, with the estimate across models and its 95\% confidence interval (blue number, dashed line and band). (d): the same interaction on sampled continuations. Bars are 95\% confidence intervals from mixed-effects models. Open symbols mark instruction-tuned or post-trained models.}
 \label{fig:residue}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_twoeffects}
-\caption{Two effects of the same prime. A, B: residue on $S$ per prime family in one model (Gemma-2-9B, the model closest to the median of panel C) against the model's object expectation at the ambiguous verb and the garden-path strength of the prime, with least-squares lines and 95\% bands. C: the effect of each predictor on the residue in every model, from mixed-effects models with both predictors (95\% confidence intervals).}
+\caption{Two effects of the same prime. (a), (b): residue on $S$ per prime family in Gemma-2-9B, the model closest to the median of panel c, against object expectation at the ambiguous verb and garden-path strength of the prime (least-squares lines, 95\% bands). (c): effect of each predictor in every model, from mixed-effects models with both predictors (95\% intervals).}
 \label{fig:twoeffects}
 \end{figure*}
 
@@ -253,12 +253,11 @@ Most of the residue requires a noun phrase that could be an object, and the rest
 \paragraph{Local string overlap.}
 The string \ex{hunted the deer} might prime \ex{washed the baby} by local coherence, as it disrupts human reading even where the grammar excludes an object reading \citep{tabor2004}.
 The \cond{pass} prime contains the same string inside a passive clause, where \ex{the deer} cannot be an object.
-Its residue is close to zero across models (Table~\ref{tab:glance}), reliably negative in seven mostly small models and reliably positive in seven larger ones, where it reaches about half of the garden-path residue in Llama-3.1-70B and the two Qwen2.5-7B models.
-In these models a locally computed object reading of the string also leaves a trace.
+Its residue is close to zero across models (Table~\ref{tab:glance}), reliably negative in seven mostly small models and reliably positive in seven larger ones, where it reaches about half of the garden-path residue in Llama-3.1-70B and the two Qwen2.5-7B models, so a locally computed object reading of the string also leaves a trace.
 
 \paragraph{Sampled production.}
 We sampled two continuations of every target fragment after every prime in 12 models, about 57,000 prompts per model.
-The interaction on transitive continuations excludes zero in all models but Llama-3.2-3B under both the pre-specified and a refined coding (Figure~\ref{fig:residue}, right).
+The interaction on transitive continuations excludes zero in all models but Llama-3.2-3B under both the pre-specified and a refined coding (Figure~\ref{fig:residue}d).
 Its size across models followed the residue on $L$ in the eight models available when we specified this prediction (Spearman $\rho=0.81$), and the relation is weaker across all twelve ($\rho=0.48$).
 
 \paragraph{A second garden path.}
@@ -288,7 +287,7 @@ The error effect is specific to garden-path resolutions: on the comma version of
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_patching}
-\caption{Patching the garden-path prime (residue on $L$ retained, 1 = unchanged). A: the target reads counterfactual subject-analysis states at the noun phrase (blue) or the main clause (vermillion). B: noun-phrase states replaced only from a given depth onward. C: other replacements of the noun-phrase states in seven models (bars mark the median): the main comma donor, a donor with the same object analysis in another context, an intransitive donor, a shift along the probe's role direction and along norm-matched random directions. Intervals and the measure $S$ are in Appendix~\ref{app:patching}.}
+\caption{Patching the garden-path prime (residue on $L$ retained, 1 = unchanged). (a): the target reads counterfactual subject-analysis states at the noun phrase (blue) or the main clause (vermillion). (b): noun-phrase states replaced only from a given depth onward. (c): other replacements in seven models (bars and numbers: medians), namely the main comma donor, a same-analysis donor in another context, an intransitive donor, and shifts along the probe's role direction or norm-matched random directions. Intervals are in Appendix~\ref{app:patching}.}
 \label{fig:mech}
 \end{figure*}
 
@@ -309,8 +308,7 @@ In NP/S garden paths, whose reanalysis keeps the noun phrase inside the verb's c
 \section{Where the Residue Lives}
 \label{sec:mechanism}
 
-In the garden-path prime, the states of \ex{the deer} are identical to those in the transitive prime \cond{tb}, since the two share every preceding token.
-Later tokens can read these states directly, or the main-clause states, which were computed after the disambiguation.
+In the garden-path prime, the states of \ex{the deer} are identical to those in the transitive prime \cond{tb}, and later tokens can read them directly or read the main-clause states, which were computed after the disambiguation.
 If the residue is read from the noun-phrase states, replacing them with states computed under the subject analysis should remove it, while replacing the main-clause states should not.
 
 \paragraph{Patching design.}
@@ -321,17 +319,24 @@ We report the fraction of the residue on $L$ that remains after patching in nine
 
 
 \paragraph{The residue is read from the noun phrase.}
-Replacing the noun-phrase states removes much of the residue, and in Qwen2.5-32B and Llama-3.1-70B all of it, whereas replacing the main-clause states leaves most of it or raises it (Figure~\ref{fig:mech}A).
+Replacing the noun-phrase states removes much of the residue, and in Qwen2.5-32B and Llama-3.1-70B all of it, whereas replacing the main-clause states leaves most of it or raises it (Figure~\ref{fig:mech}a).
 In every model the noun phrase carries more of the residue than the main clause, most completely in the two largest models.
-With \cond{nb} as donor, where \ex{the deer} follows an intransitive verb without a comma, the residue is still removed (Figure~\ref{fig:mech}C), so the effect is not imported information about the comma.
-Replacing the noun-phrase states only in the upper half of the network (the upper quarter in Qwen2.5-7B) has no effect (Figure~\ref{fig:mech}B).
+With \cond{nb} as donor, where \ex{the deer} follows an intransitive verb without a comma, the residue is still removed (Figure~\ref{fig:mech}c), so the effect is not imported information about the comma.
+Replacing the noun-phrase states only in the upper half of the network (the upper quarter in Qwen2.5-7B) has no effect (Figure~\ref{fig:mech}b).
 Later text thus reads the abandoned analysis from the noun phrase's keys and values in the lower and middle layers.
 
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_facts}
+\caption{Overridden statements. (a): pull toward the overridden value relative to a matched mention of it (95\% intervals). (b): pull retained when attention to the overridden statement is blocked for the answer (green) or for all later tokens (purple). Bold: models in which the answer reads the statement directly. Values beyond the axis are printed.}
+\label{fig:facts}
+\end{figure}
+
 \paragraph{What the noun-phrase states carry.}
-Replacing the noun-phrase states with states of the same tokens computed under the object analysis in another context (\ex{It was a quiet morning.} before the prime) leaves the residue largely intact (Figure~\ref{fig:mech}C), so the effect of the replacement lies in the analysis it removes.
+Replacing the noun-phrase states with states of the same tokens computed under the object analysis in another context (\ex{It was a quiet morning.} before the prime) leaves the residue largely intact (Figure~\ref{fig:mech}c), so the effect of the replacement lies in the analysis it removes.
 The states encode that analysis as a role.
 A linear probe trained only on noun phrases without a comma, object (\cond{tb}) against subject (\cond{nb}), classifies object and subject noun phrases that follow a comma (\cond{tc}, \cond{cue}) with 96\% to 99\% accuracy in all seven models.
-Moving the states along the probe direction toward the subject class removes more of the residue than random directions in three of seven models and less than replacing the whole states in six (Figure~\ref{fig:mech}C), so the abandoned analysis is spread over more than one direction of the noun phrase's representation.
+Moving the states along the probe direction toward the subject class removes more of the residue than random directions in three of seven models and less than replacing the whole states in six (Figure~\ref{fig:mech}c), so the abandoned analysis is spread over more than one direction of the noun phrase's representation.
 
 \section{Beyond Syntax: Overridden Statements}
 \label{sec:facts}
@@ -340,17 +345,10 @@ Does content that a context explicitly overrides also keep influencing an LM?
 Unlike conflicts between a context and a model's parametric knowledge \citep{longpre2021,xie2024conflict}, both the overridden and the correct value here come from the context.
 We built 200 items from ten frames (for example \ex{The meeting is on Thursday. Correction: The meeting is on Monday.}) and measured, after the probe \ex{To confirm, the meeting is on}, how much more likely the overridden value is than the correct one.
 A control replaces the overridden statement with the same statement about another entity (\ex{The dinner is on Thursday.}), which matches exposure to the overridden value.
-Relative to this control, the overridden value pulls later predictions toward itself in eight of nine models up to 70B (Figure~\ref{fig:facts}A), and Qwen2.5-7B-Instruct moves away from it.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_facts}
-\caption{Overridden statements. A: pull toward the overridden value relative to a matched mention of it (95\% intervals). B: pull retained when the answer cannot attend to the overridden statement (black) and when no later token can (gray). Values beyond the axis are printed.}
-\label{fig:facts}
-\end{figure}
+Relative to this control, the overridden value pulls later predictions toward itself in eight of nine models up to 70B (Figure~\ref{fig:facts}a), and Qwen2.5-7B-Instruct moves away from it.
 
 We locate the route with attention knockout, and blocking the answer's attention to the correcting sentence raises the pull in all nine models, as intended.
-In six models, blocking the answer's attention to the overridden statement leaves the pull intact, and blocking the access of all later positions to it removes the pull (Figure~\ref{fig:facts}B), so the value reaches the answer through the positions after the statement, including the correction itself.
+In six models, blocking the answer's attention to the overridden statement leaves the pull intact, and blocking the access of all later positions to it removes the pull (Figure~\ref{fig:facts}b), so the value reaches the answer through the positions after the statement, including the correction itself.
 In Qwen2.5-7B, Qwen2.5-32B and Llama-3.1-70B, blocking the answer's own access already halves or removes the pull, so the answer reads the overridden statement directly, as later text reads the abandoned noun phrase in a garden path (Appendix~\ref{app:facts}).
 Overridden content thus persists in both settings, and whether it is read from where it was stated or relayed by later positions depends on the model.
 
@@ -368,12 +366,12 @@ Overridden content thus persists in both settings, and whether it is read from w
 The human study compared transitive completions after \cond{gp} and \cond{cue} primes.
 In LMs this contrast is reliably positive in only 4 of 12 models and significantly negative in 7 of the 8 Llama and Qwen models (Figure~\ref{fig:generation}).
 After a garden-path prime, up to 29\% of completions are themselves comma-less garden-path sentences, against 0.2\% to 2.4\% after a comma prime.
-They express the adaptation of \S\ref{sec:twoforces} in production, a new clause after an object-less verb in the prime's comma-less style, and the raw contrast counts them as evidence against the residue.
+They express the adaptation of \S\ref{sec:twoforces} in production, and the raw contrast counts them as evidence against the residue.
 Across models, the more such completions a model writes, the more negative its raw contrast ($\rho=-0.82$).
 Without them, the raw contrast is positive in all 12 models.
 Human participants completed the fragments aloud, without punctuation.
 Crossing the comma with the verb, as in our design, is necessary to transfer the paradigm.
-Lingering misinterpretations in question answering, which LMs share with human readers, measure a different property than the residue and do not track it across items (Appendix~\ref{app:other}).
+Lingering misinterpretations in question answering, which LMs share with human readers, do not track the residue across items (Appendix~\ref{app:other}).
 
 \section{Discussion and Conclusion}
 

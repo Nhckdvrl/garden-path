@@ -12,7 +12,7 @@ suppressMessages({library(ggplot2); library(patchwork); library(data.table); lib
 ROOT <- getwd()
 R <- file.path(ROOT, "results/gp"); TAB <- file.path(ROOT, "paper/tables")
 OUT <- Sys.getenv("GP_FIG_OUT", file.path(ROOT, "paper/figures"))   # override to draw font or layout variants elsewhere
-BLUE <- "#0072B2"; VERM <- "#D55E00"; GREY <- "grey45"; FONT <- Sys.getenv("GP_FONT", "Source Sans 3")
+BLUE <- "#0072B2"; VERM <- "#D55E00"; GREY <- "grey45"; GREEN <- "#009E73"; PURPLE <- "#CC79A7"; LIGHTBLUE <- "#D6E6F4"; FONT <- Sys.getenv("GP_FONT", "Source Sans 3")
 # Source Sans 3 (Adobe, SIL Open Font License): https://github.com/adobe-fonts/source-sans (TTF/SourceSans3-{Regular,
 # Semibold,Bold}.ttf in ~/.local/share/fonts, then fc-cache). Chosen over Nimbus Sans, Times, Fira Sans, Lato, Inter and
 # IBM Plex Sans after rendering all figures in each: clean at small sizes and narrow enough that no label is clipped.
@@ -58,12 +58,14 @@ META[, family := factor(family, FAMILIES)]
 
 theme_paper <- function(base = 9) {
   theme_bw(base_size = base, base_family = FONT) +
-    theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "grey90", linewidth = 0.3),
-          panel.border = element_rect(colour = "grey55", linewidth = 0.4),
-          strip.background = element_rect(fill = "grey92", colour = "grey55", linewidth = 0.4),
-          strip.text = element_text(size = base, margin = margin(2, 2, 2, 2)),
-          axis.ticks = element_line(colour = "grey55", linewidth = 0.3), axis.title = element_text(size = base),
-          axis.text = element_text(size = base - 1, colour = "grey15"),
+    theme(panel.grid.minor = element_blank(),
+          panel.grid.major = element_line(colour = "grey82", linewidth = 0.3, linetype = "22"),
+          panel.border = element_rect(colour = "grey15", linewidth = 0.55),
+          strip.background = element_blank(),
+          strip.text = element_text(size = base, face = "bold", margin = margin(1, 1, 3, 1)),
+          plot.title = element_text(size = base, face = "bold", hjust = 0.5, margin = margin(0, 0, 3, 0)),
+          axis.ticks = element_line(colour = "grey15", linewidth = 0.35), axis.title = element_text(size = base),
+          axis.text = element_text(size = base - 1, colour = "black"),
           legend.key.size = unit(8, "pt"), legend.text = element_text(size = base - 0.5),
           legend.title = element_text(size = base - 0.5), legend.margin = margin(0, 0, 0, 0),
           legend.box.margin = margin(-4, 0, 0, 0), plot.margin = margin(3, 4, 3, 3),
@@ -77,23 +79,24 @@ pooled <- fread(file.path(TAB, "lmm_pooled.csv"))
 
 model_points <- function(d, colour) {
   list(geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35),
-       geom_linerange(aes(ymin = lo, ymax = hi), colour = colour, linewidth = 0.4, alpha = 0.7),
-       geom_point(aes(shape = family, fill = ifelse(type == "base", colour, "white")), colour = colour, size = 1.5, stroke = 0.5),
+       geom_linerange(aes(ymin = lo, ymax = hi), colour = colour, linewidth = 0.45, alpha = 0.75),
+       geom_point(aes(shape = family, fill = ifelse(type == "base", colour, "white")), colour = colour, size = 1.6, stroke = 0.6),
        scale_shape_manual(values = SHAPES_FILLED, limits = FAMILIES, name = NULL), scale_fill_identity(), x_params)
 }
 
 # ---- Figure: residue per model and item set, and in sampled text --------------------------------------------
 fig_residue <- function() {
-  sets <- c(full_E002_gp_L = "Discovery (93 families)", full_E005_gp_L = "Held-out (48 families)",
-            full_E003_gp_L = "Christianson (42 items)")
+  sets <- c(full_E002_gp_L = "(a) Discovery", full_E005_gp_L = "(b) Held-out", full_E003_gp_L = "(c) Christianson")
   d <- lmm[analysis %in% names(sets)][, set := factor(sets[analysis], sets)]
   band <- pooled[analysis %in% sub("full", "pooled", names(sets))][, set := factor(sets[sub("pooled", "full", analysis)], sets)]
   a <- ggplot(d, aes(params, est)) +
-    geom_rect(data = band, aes(xmin = 0.03, xmax = 300, ymin = lo, ymax = hi), inherit.aes = FALSE, fill = "grey85") +
-    geom_hline(data = band, aes(yintercept = est), colour = "grey40", linewidth = 0.35, linetype = "22") +
+    geom_rect(data = band, aes(xmin = 0.03, xmax = 300, ymin = lo, ymax = hi), inherit.aes = FALSE, fill = LIGHTBLUE) +
+    geom_hline(data = band, aes(yintercept = est), colour = BLUE, linewidth = 0.4, linetype = "22") +
+    geom_text(data = band, aes(x = 0.115, y = hi, label = sprintf("%.2f", est)), inherit.aes = FALSE, hjust = 0, vjust = -0.4,
+              colour = BLUE, fontface = "bold", size = 2.9, family = FONT) +
     model_points(d, BLUE) + facet_wrap(~set, nrow = 1) + coord_cartesian(xlim = c(0.11, 75)) +
     labs(x = "Parameters (billions)", y = "Interaction on L (nats)")
-  g <- lmm[analysis == "gen_v1"][, set := "Sampled continuations"]
+  g <- lmm[analysis == "gen_v1"][, set := "(d) Sampled text"]
   b <- ggplot(g, aes(params, est)) + model_points(g, BLUE) + facet_wrap(~set) +
     labs(x = "Parameters (billions)", y = "Interaction (log-odds)") + guides(shape = "none")
   p <- (a | b) + plot_layout(widths = c(3, 1.05), guides = "collect") &
@@ -122,24 +125,29 @@ fig_twoeffects <- function() {
   ex <- s[order(abs(commit - median(commit)) + abs(err - median(err)))]$model[1]
   fs <- family_scores(ex)
   lab <- META[model == ex]$label
-  sc <- function(x, col, xl) ggplot(fs, aes(.data[[x]], a)) +
-    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_point(colour = col, size = 0.9, alpha = 0.75) +
-    geom_smooth(method = "lm", formula = y ~ x, colour = col, fill = col, alpha = 0.18, linewidth = 0.6) +
-    labs(x = xl, y = "Residue on S per prime family", subtitle = lab) + theme_paper() +
-    theme(plot.subtitle = element_text(size = 7.5, colour = "grey25", margin = margin(0, 0, 2, 0)))
-  a <- sc("commit", BLUE, "Object expectation (z)")
-  b <- sc("err", VERM, "Garden-path strength (z)") + theme(axis.title.y = element_blank()) + labs(subtitle = " ")
+  sc <- function(x, col, xl, title) {
+    slope <- coef(lm(fs$a ~ fs[[x]]))[2]
+    ggplot(fs, aes(.data[[x]], a)) +
+      geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
+      geom_point(colour = col, size = 0.9, alpha = 0.7) +
+      geom_smooth(method = "lm", formula = y ~ x, colour = col, fill = col, alpha = 0.18, linewidth = 0.8) +
+      annotate("text", x = -Inf, y = Inf, hjust = -0.12, vjust = 1.5, label = sprintf("slope %+.2f", slope),
+               colour = col, fontface = "bold", size = 2.9, family = FONT) +
+      labs(x = xl, y = paste0("Residue on S per family"), title = title, subtitle = NULL) + theme_paper()
+  }
+  a <- sc("commit", BLUE, "Object expectation (z)", "(a) Commitment")
+  b <- sc("err", VERM, "Garden-path strength (z)", "(b) Error") + theme(axis.title.y = element_blank())
   pd <- position_dodge(width = 0.09)
   c <- ggplot(it, aes(params, est, colour = predictor, group = predictor)) +
     geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
     geom_linerange(aes(ymin = lo, ymax = hi), linewidth = 0.4, alpha = 0.7, position = pd) +
-    geom_point(size = 1.1, position = pd) + facet_wrap(~measure) + x_params +
+    geom_point(size = 1.2, position = pd) + facet_wrap(~measure) + x_params +
     scale_colour_manual(values = c(BLUE, VERM), name = NULL) +
-    labs(x = "Parameters (billions)", y = "Effect on the residue (nats per SD)") +
+    labs(x = "Parameters (billions)", y = "Effect on the residue (nats/SD)", title = "(c) Both effects in every model") +
     theme_paper() + theme(legend.position = c(0.01, 0.01), legend.justification = c(0, 0),
-                          legend.background = element_rect(fill = "white", colour = NA))
-  p <- (a | b | c) + plot_layout(widths = c(1, 1, 2.3)) + plot_annotation(tag_levels = "A")
+                          legend.background = element_rect(fill = "white", colour = "grey60", linewidth = 0.3),
+                          legend.margin = margin(1, 3, 1, 2))
+  p <- (a | b | c) + plot_layout(widths = c(1, 1, 2.3))
   save(p, "fig_twoeffects", 6.3, 2.1)
   cat("two-effects example model:", ex, "\n")
 }
@@ -159,7 +167,7 @@ fig_patching <- function() {
              lineheight = 0.85) +
     scale_colour_manual(values = c(BLUE, VERM), guide = "none") + scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
     x_params + coord_cartesian(ylim = c(-0.4, 1.95)) +
-    labs(x = "Parameters (billions)", y = "Residue retained") +
+    labs(x = "Parameters (billions)", y = "Residue retained", title = "(a) Which states are replaced") +
     theme_paper()
   b0 <- fread(file.path(R, "E013/summary_b.csv"))[measure == "L" & grepl("__layers$", run)]
   b0[, model := sub("__layers", "", run)]
@@ -172,7 +180,7 @@ fig_patching <- function() {
               colour = "grey20", hjust = 1, nudge_x = -0.07) +
     scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
     scale_x_continuous(breaks = first, labels = c("0", "1/4", "1/2", "3/4"), limits = c(-0.75, 0.8)) +
-    labs(x = "First layer replaced (fraction of depth)", y = "Residue retained") + theme_paper()
+    labs(x = "First layer replaced (fraction of depth)", y = "Residue retained", title = "(b) From which layer") + theme_paper()
   # controls (E016): which replacement removes the residue
   s16 <- fread(file.path(R, "E016/summary_models.csv"))
   c0 <- rbind(s16[, .(model, cond = "Comma\ndonor", rho = rho_CUE_E013)],
@@ -183,14 +191,19 @@ fig_patching <- function() {
   c0[, cond := factor(cond, unique(cond))]
   c0 <- merge(c0, META, by = "model")
   c0[, col := ifelse(cond == "Comma\ndonor", BLUE, GREY)]
+  med <- c0[, .(m = median(rho), top = max(rho), col = col[1]), by = cond]
   c <- ggplot(c0, aes(cond, rho)) +
     geom_hline(yintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
     stat_summary(fun = median, geom = "crossbar", width = 0.55, linewidth = 0.3, colour = "grey20") +
+    geom_text(data = med, aes(cond, pmax(top, m) + 0.12, label = sprintf("%.2f", m), colour = col), fontface = "bold",
+              size = 2.8, family = FONT) +
     geom_point(aes(shape = family, colour = col), fill = "white", size = 1.4, stroke = 0.6,
                position = position_jitter(width = 0.13, height = 0, seed = 1)) +
     scale_colour_identity() + scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
-    labs(x = NULL, y = "Residue retained") + theme_paper() + theme(axis.text.x = element_text(size = 6.8, lineheight = 0.85))
-  p <- (a | b | c) + plot_layout(widths = c(1.25, 1, 1.45)) + plot_annotation(tag_levels = "A")
+    coord_cartesian(ylim = c(0, 1.22)) +
+    labs(x = NULL, y = "Residue retained", title = "(c) Other replacements") + theme_paper() +
+    theme(axis.text.x = element_text(size = 6.8, lineheight = 0.85))
+  p <- (a | b | c) + plot_layout(widths = c(1.25, 1, 1.45))
   save(p, "fig_patching", 6.3, 2.05)
 }
 
@@ -200,34 +213,40 @@ fig_facts <- function() {
   k <- merge(fread(file.path(R, "E015/summary_knockout.csv")), META, by = "model")
   ord <- s[order(params, label)]$label
   s[, label := factor(label, ord)]; k[, label := factor(label, ord)]
+  # models in which blocking only the answer's attention already halves the pull read the statement directly
+  direct <- k[R_none > 0 & rho_KO_ANS_CLAIM <= 0.5]$label
+  face <- ifelse(ord %in% direct, "bold", "plain")
   a <- ggplot(s, aes(R, label)) + geom_vline(xintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_linerange(aes(xmin = R_lo, xmax = R_hi), colour = BLUE, linewidth = 0.5) +
-    geom_point(aes(shape = family, fill = ifelse(type == "base", BLUE, "white")), colour = BLUE, size = 1.5, stroke = 0.5) +
+    geom_linerange(aes(xmin = R_lo, xmax = R_hi), colour = BLUE, linewidth = 0.55) +
+    geom_point(aes(shape = family, fill = ifelse(type == "base", BLUE, "white")), colour = BLUE, size = 1.7, stroke = 0.6) +
+    geom_text(aes(x = R_hi, label = sprintf("%.1f", R)), hjust = -0.3,
+              colour = BLUE, fontface = "bold", size = 2.6, family = FONT) +
     scale_shape_manual(values = SHAPES_FILLED, guide = "none") + scale_fill_identity() +
-    labs(x = "Pull (nats)", y = NULL) + theme_paper(9.5)
+    scale_x_continuous(limits = c(-3.4, 3.4), breaks = c(-2, 0, 2)) +
+    labs(x = "Pull (nats)", y = NULL, title = "(a) Pull") + theme_paper(9) +
+    theme(axis.text.y = element_text(face = face))
   kk <- melt(k[R_none > 0, .(label, family, ans = rho_KO_ANS_CLAIM, all = rho_KO_ALL_CLAIM)], id.vars = c("label", "family"))
   kk[, label := factor(label, ord)]
-  kk[, variable := factor(ifelse(variable == "ans", "answer", "all later"), c("answer", "all later"))]
+  kk[, variable := factor(ifelse(variable == "ans", "answer", "all later tokens"), c("answer", "all later tokens"))]
   lim <- c(-0.5, 1.9)
   kk[, shown := pmin(pmax(value, lim[1]), lim[2])]
   b <- ggplot(kk, aes(shown, label, colour = variable)) +
     geom_vline(xintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
-    geom_point(size = 1.6) +
-    geom_text(data = kk[value < lim[1]], aes(label = sprintf("\u2212%.1f", -value)), size = 2.8, family = FONT,
-              hjust = 0, nudge_x = 0.12, show.legend = FALSE) +
-    geom_text(data = kk[value > lim[2]], aes(label = sprintf("%.1f", value)), size = 2.8, family = FONT,
-              hjust = 1, nudge_x = -0.07, show.legend = FALSE) +
-    annotate("text", x = 0.7, y = "Qwen2.5-7B-Inst.", label = "pull reversed", size = 2.8, family = FONT, colour = "grey40") +
-    scale_colour_manual(values = c("grey15", "grey62"), name = "Blocked for") +
+    geom_point(size = 1.9) +
+    geom_text(data = kk[value < lim[1]], aes(label = sprintf("\u2212%.1f", -value)), size = 2.6, family = FONT,
+              fontface = "bold", hjust = 0, nudge_x = 0.13, show.legend = FALSE) +
+    geom_text(data = kk[value > lim[2]], aes(label = sprintf("%.1f", value)), size = 2.6, family = FONT,
+              fontface = "bold", hjust = 1, nudge_x = -0.13, show.legend = FALSE) +
+    annotate("text", x = 0.7, y = "Qwen2.5-7B-Inst.", label = "pull reversed", size = 2.6, family = FONT, colour = "grey40") +
+    scale_colour_manual(values = c(GREEN, PURPLE), name = "Blocked for") +
     scale_x_continuous(limits = lim, breaks = c(0, 1)) +
     scale_y_discrete(drop = FALSE) +
-    labs(x = "Pull retained", y = NULL) + theme_paper(9.5) +
-    theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(), legend.position = "bottom",
-          legend.text = element_text(size = 8.5), legend.title = element_text(size = 8.5),
-          legend.box.margin = margin(-6, 0, 0, 0)) + guides(colour = guide_legend(nrow = 1))
-  p <- (a | b) + plot_layout(widths = c(1, 1.1), guides = "collect") + plot_annotation(tag_levels = "A") &
-    theme(legend.position = "bottom")
-  save(p, "fig_facts", 3.15, 2.05)
+    labs(x = "Pull retained", y = NULL, title = "(b) Knockout") + theme_paper(9) +
+    theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
+  p <- (a | b) + plot_layout(widths = c(1.25, 1), guides = "collect") &
+    theme(legend.position = "bottom", legend.text = element_text(size = 8), legend.title = element_text(size = 8, face = "bold"),
+          legend.box.margin = margin(-6, 0, 0, 0))
+  suppressWarnings(save(p, "fig_facts", 3.15, 2.6))
 }
 
 # ---- Figure: the raw statistic of the human study in sampled text -----------------------------------------------
