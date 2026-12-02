@@ -209,44 +209,59 @@ fig_patching <- function() {
 
 # ---- Figure: overridden statements ---------------------------------------------------------------------------------
 fig_facts <- function() {
+  # Two square panels. (a) pull against model size, as in the other figures. (b) a route map: retained pull when
+  # only the answer is blocked (x) against when all later tokens are blocked (y); models are labelled in the plot,
+  # so no axis is taken up by model names.
   s <- merge(fread(file.path(R, "E015/summary.csv")), META, by = "model")
-  k <- merge(fread(file.path(R, "E015/summary_knockout.csv")), META, by = "model")
-  ord <- s[order(params, label)]$label
-  s[, label := factor(label, ord)]; k[, label := factor(label, ord)]
-  # models in which blocking only the answer's attention already halves the pull read the statement directly
-  direct <- k[R_none > 0 & rho_KO_ANS_CLAIM <= 0.5]$label
-  face <- ifelse(ord %in% direct, "bold", "plain")
-  a <- ggplot(s, aes(R, label)) + geom_vline(xintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_linerange(aes(xmin = R_lo, xmax = R_hi), colour = BLUE, linewidth = 0.55) +
-    geom_point(aes(shape = family, fill = ifelse(type == "base", BLUE, "white")), colour = BLUE, size = 1.7, stroke = 0.6) +
-    geom_text(aes(x = R_hi, label = sprintf("%.1f", R)), hjust = -0.3,
-              colour = BLUE, fontface = "bold", size = 2.6, family = FONT) +
+  k <- merge(fread(file.path(R, "E015/summary_knockout.csv")), META, by = "model")[R_none > 0]
+  sq <- theme(aspect.ratio = 1)
+  a <- ggplot(s, aes(params, R)) + geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
+    geom_linerange(aes(ymin = R_lo, ymax = R_hi), colour = BLUE, linewidth = 0.55) +
+    geom_point(aes(shape = family, fill = ifelse(type == "base", BLUE, "white")), colour = BLUE, size = 1.8, stroke = 0.6) +
+    annotate("text", x = 7.6, y = -2.23, label = "Qwen-7B-I", hjust = -0.15, size = 2.3, family = FONT, colour = BLUE) +
     scale_shape_manual(values = SHAPES_FILLED, guide = "none") + scale_fill_identity() +
-    scale_x_continuous(limits = c(-3.4, 3.4), breaks = c(-2, 0, 2)) +
-    labs(x = "Pull (nats)", y = NULL, title = "(a) Pull") + theme_paper(9) +
-    theme(axis.text.y = element_text(face = face))
-  kk <- melt(k[R_none > 0, .(label, family, ans = rho_KO_ANS_CLAIM, all = rho_KO_ALL_CLAIM)], id.vars = c("label", "family"))
-  kk[, label := factor(label, ord)]
-  kk[, variable := factor(ifelse(variable == "ans", "answer", "all later tokens"), c("answer", "all later tokens"))]
-  lim <- c(-0.5, 1.9)
-  kk[, shown := pmin(pmax(value, lim[1]), lim[2])]
-  b <- ggplot(kk, aes(shown, label, colour = variable)) +
+    scale_x_log10(breaks = c(3, 10, 30, 70), labels = c("3", "10", "30", "70")) +
+    coord_cartesian(xlim = c(2.5, 90), ylim = c(-2.6, 2.6)) +
+    labs(x = "Parameters (billions)", y = "Pull toward the old value (nats)", title = "(a) Pull") + theme_paper(8.5) + sq
+  lim <- c(-0.45, 2.3); ylo <- -0.75
+  k[, direct := rho_KO_ANS_CLAIM <= 0.5]
+  k[, `:=`(x = pmin(pmax(rho_KO_ANS_CLAIM, lim[1]), lim[2]), y = pmin(pmax(rho_KO_ALL_CLAIM, ylo), lim[2]))]
+  k[, short := c("Llama-3.1-70B" = "Llama-70B", "Qwen2.5-32B" = "Qwen-32B", "Gemma-2-9B" = "Gemma-9B",
+                 "Qwen3-8B-Base" = "Qwen3-8B", "Llama-3.1-8B-Inst." = "Llama-8B-I", "Qwen2.5-7B" = "Qwen-7B",
+                 "Mistral-7B" = "Mistral-7B", "Llama-3.2-3B" = "Llama-3B")[as.character(label)]]
+  k[, lab := short]
+  k[x != rho_KO_ANS_CLAIM | y != rho_KO_ALL_CLAIM, lab := sprintf("%s (\u2212%.1f, %.1f)", short, -rho_KO_ANS_CLAIM, rho_KO_ALL_CLAIM)]
+  pos <- fread(text = "short,lx,ly,lh
+Llama-70B,0.14,-0.42,0.5
+Qwen-32B,-0.33,2.13,0
+Qwen-7B,0.27,1.13,0
+Gemma-9B,0.95,0.78,0.5
+Llama-3B,0.95,0.5,0.5
+Llama-8B-I,1.85,0.62,0.5
+Mistral-7B,1.3,-0.4,0.5
+Qwen3-8B,2.27,0.3,1")
+  k <- merge(k, pos, by = "short")
+  k[, need_seg := !(short %in% c("Qwen-32B", "Qwen-7B"))]
+  b <- ggplot(k, aes(x, y)) +
+    annotate("rect", xmin = -Inf, xmax = 0.5, ymin = -Inf, ymax = Inf, fill = LIGHTBLUE) +
+    annotate("rect", xmin = 0.75, xmax = Inf, ymin = -Inf, ymax = 0.4, fill = "grey90") +
+    geom_hline(yintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
     geom_vline(xintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
-    geom_point(size = 1.9) +
-    geom_text(data = kk[value < lim[1]], aes(label = sprintf("\u2212%.1f", -value)), size = 2.6, family = FONT,
-              fontface = "bold", hjust = 0, nudge_x = 0.13, show.legend = FALSE) +
-    geom_text(data = kk[value > lim[2]], aes(label = sprintf("%.1f", value)), size = 2.6, family = FONT,
-              fontface = "bold", hjust = 1, nudge_x = -0.13, show.legend = FALSE) +
-    annotate("text", x = 0.7, y = "Qwen2.5-7B-Inst.", label = "pull reversed", size = 2.6, family = FONT, colour = "grey40") +
-    scale_colour_manual(values = c(GREEN, PURPLE), name = "Blocked for") +
-    scale_x_continuous(limits = lim, breaks = c(0, 1)) +
-    scale_y_discrete(drop = FALSE) +
-    labs(x = "Pull retained", y = NULL, title = "(b) Knockout") + theme_paper(9) +
-    theme(axis.text.y = element_blank(), axis.ticks.y = element_blank())
-  p <- (a | b) + plot_layout(widths = c(1.25, 1), guides = "collect") &
-    theme(legend.position = "bottom", legend.text = element_text(size = 8), legend.title = element_text(size = 8, face = "bold"),
-          legend.box.margin = margin(-6, 0, 0, 0))
-  suppressWarnings(save(p, "fig_facts", 3.15, 2.6))
+    annotate("text", x = 0.03, y = 0.55, label = "read\ndirectly", hjust = 0, colour = BLUE, fontface = "bold",
+             size = 2.4, family = FONT, lineheight = 0.85) +
+    annotate("text", x = 2.27, y = ylo + 0.06, label = "relayed by later tokens", hjust = 1, vjust = 0, colour = "grey35",
+             fontface = "bold", size = 2.4, family = FONT) +
+    geom_point(aes(shape = family, colour = direct), fill = "white", size = 1.8, stroke = 0.7) +
+    geom_segment(data = k[need_seg == TRUE], aes(x = x, y = y, xend = lx, yend = ly), colour = "grey60", linewidth = 0.2) +
+    geom_text(aes(lx, ly, label = lab, colour = direct, fontface = ifelse(direct, "bold", "plain"), hjust = lh),
+              size = 2.3, family = FONT) +
+    scale_colour_manual(values = c(`TRUE` = BLUE, `FALSE` = "grey30"), guide = "none") +
+    scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
+    scale_x_continuous(breaks = c(0, 1, 2)) + scale_y_continuous(breaks = c(0, 1, 2)) +
+    coord_cartesian(xlim = lim, ylim = c(ylo, lim[2] + (lim[1] - ylo) * 0), expand = FALSE) +
+    labs(x = "Retained, answer blocked", y = "Retained, all later blocked", title = "(b) Route") + theme_paper(8.5) + sq
+  p <- (a | b) + plot_layout(widths = c(1, 1.75))
+  save(p, "fig_facts", 3.15, 2.2)
 }
 
 # ---- Figure: the raw statistic of the human study in sampled text -----------------------------------------------
