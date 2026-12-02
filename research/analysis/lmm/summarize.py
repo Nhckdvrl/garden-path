@@ -90,3 +90,30 @@ for m in NAMES:
         lines.append(f"{NAMES[m]} & " + " & ".join(cells) + "\\\\")
 (T / "residue_sets.tex").write_text("\n".join(lines) + "\n")
 print(f"wrote residue_sets.tex ({len(lines)} models)")
+
+# Results at a glance (main text): estimate across models and counts of models
+GLANCE = [  # (label, prime-family set note, pooled analysis, per-model analysis)
+    ("Residue, discovery", "93", "pooled_E002_gp_L", "full_E002_gp_L"),
+    ("Residue, held-out", "48", "pooled_E005_gp_L", "full_E005_gp_L"),
+    ("Residue, \\citet{christianson2001}", "42", "pooled_E003_gp_L", "full_E003_gp_L"),
+    ("Real object (\\cond{tb} for \\cond{gp})", "93", "pooled_E002_tb_L", "pair_E002_tb_L"),
+    ("Case (\\cond{nom} for \\cond{cue})", "93", "pooled_E009_nom_L", "pair_E009_nom_L"),
+    ("Passive (\\cond{pass} for \\cond{gp})", "81", "pooled_E011_pass_L", "pair_E011_pass_L"),
+    ("NP/S primes", "64", "pooled_E007_gp_L", "pair_E007_gp_L"),
+    ("Residue on $S$", "93", "pooled_E002_gp_S", "full_E002_gp_S"),
+]
+
+
+def ci(e, lo, hi):
+    return f"{num(e)} \\ci{{{num(lo)}}}{{{num(hi)}}}"
+
+
+lines = []
+for lab, nf, pa, an in GLANCE:
+    q = pooled[pooled.analysis == pa].iloc[0]
+    d = per[per.analysis == an]
+    lines.append(f"{lab} & {ci(q.est, q.lo, q.hi)} & {len(d)} & {(d.est > 0).sum()} & {(d.lo > 0).sum()} & {(d.hi < 0).sum()}\\\\")
+g = per[per.analysis == "gen_v1"]
+lines.append(f"Sampled text (points) & {g.pp.mean():.1f} & {len(g)} & {(g.est > 0).sum()} & {(g.lo > 0).sum()} & {(g.hi < 0).sum()}\\\\")
+(T / "glance.tex").write_text("\n".join(lines) + "\n")
+print("wrote glance.tex")

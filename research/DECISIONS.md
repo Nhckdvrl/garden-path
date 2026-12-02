@@ -56,3 +56,16 @@ prime is reported as the median per-model ratio (0.72) instead of the DL-pooled 
 the refined coding is significant in 11/12 models (was 12/12 with the bootstrap); E006 now includes Mistral-7B and
 Pythia-2.8B, which had been scored but not analysed. Pre-registered outcomes keep their registered analysis.
 The previous paper is archived in `archive/paper_2026-12-02_before_lmm/` (git tag `paper-v1-bootstrap`).
+
+## 2026-12-02 — statistical figures redrawn and results moved from prose into displays
+
+Feedback: the figures looked machine-made (bright blue/orange/aqua palette, matplotlib defaults) and too many results
+were strings of numbers in the text with only one data table. Figures are now drawn with ggplot2
+(`research/analysis/figures.R`, replacing `paper_figures.py`) in the style of the psycholinguistic LM literature
+(theme_bw with facet strips; Hu et al. 2020, Wilcox et al. 2023, Michaelov et al. 2023), with Okabe–Ito colours of fixed
+meaning (blue = residue, vermillion = adaptation, grey = controls; checked with the dataviz CVD validator) and
+per-model estimates plotted against parameter count on a log axis (as in Oh & Schuler 2023), which also shows the
+scale trends. Main text now has six figures and two tables: new Table 2 (results at a glance), new Figure 3 (the two
+effects: family-level scatter for one model and coefficients for all models, moved from the appendix), Figure 4 with
+the E016 controls, new Figure 5 (overridden statements and knockout), Figure 6 as an arrow plot. To keep eight pages,
+the NP/S and MV/RR item-level relations and the lingering-comprehension analysis moved to Appendix H.

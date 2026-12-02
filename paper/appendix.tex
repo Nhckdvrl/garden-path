@@ -64,14 +64,9 @@ Across the 90 fits the two estimates differ by at most 0.002 nats, the standard 
 We use this reduced model for the control conditions, for the analyses with properties of the prime family as predictors (object expectation, garden-path strength, and the family's adaptation to the missing comma, all standardized), for the within-family manipulation, where the variant's garden-path strength is centred within its family and has by-family random slopes, and for estimates across models, which add random intercepts for model and for prime and target families within each model.
 Models are not a random sample of language models, so we read the estimate across models as the typical model of our panel and always report how many models show the effect.
 Sampled continuations are analysed with a logistic mixed model with the same fixed effects and uncorrelated by-family random intercepts and slopes, and percentage points in the text are differences of raw proportions.
-Table~\ref{tab:residue} gives the residue of every model on the three item sets, and Figure~\ref{fig:slopes} the family-level predictors of \S\ref{sec:twoforces}.
+Table~\ref{tab:residue} gives the residue of every model on the three item sets, and Figure~\ref{fig:twoeffects} the family-level predictors of \S\ref{sec:twoforces}.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_slopes}
-\caption{Family-level predictors of the residue on the discovery set. Each point is the $t$ value of one predictor of the verb $\times$ comma interaction in a mixed model with the model's object expectation after the ambiguous verb (blue) and the garden-path strength of the prime, the surprisal of its disambiguating word without versus with the comma (orange). Dotted lines mark $|t|=1.96$. Object expectation raises the residue on both measures. Garden-path strength lowers it on the comprehension-like measure $S$ in 21 of 22 models.}
-\label{fig:slopes}
-\end{figure*}
+
 
 
 \begin{table}[t]
@@ -97,7 +92,7 @@ Each confirmatory experiment was preceded by a dated record of its design, predi
 Table~\ref{tab:prereg} lists every prediction and its outcome, evaluated with the analysis registered at the time, the same contrasts with intervals from resampling prime and target families, which agree with the mixed models of Appendix~\ref{app:stats} in every model on all three item sets.
 Three experiments did not confirm what we expected.
 On the held-out families, the between-family relation between object expectation and the residue was measured on $S$ and was confirmed in only 6 of 15 models, whereas the error relation was confirmed in 9 of 15.
-Figure~\ref{fig:slopes} shows that object expectation predicts the residue on both measures within the discovery set, and the held-out result indicates that the relation is weaker on $S$ when the families come from sources that differ in verb class.
+Figure~\ref{fig:twoeffects} shows that object expectation predicts the residue on both measures within the discovery set, and the held-out result indicates that the relation is weaker on $S$ when the families come from sources that differ in verb class.
 For NP/S garden paths neither force appeared, which led to the scope statement of \S\ref{sec:twoforces}.
 The context manipulation of Appendix~\ref{app:e014} failed its manipulation check.
 
@@ -216,6 +211,18 @@ Model & $R$ & CORR$-$PRE & $\rho$ CLAIM & $\rho$ FULL\\
 \caption{Overridden statements (nats). $R$: pull of the overridden value beyond a matched mention. $\rho$: retained fraction of $R$ after re-encoding the overridden statement (CLAIM) or the whole context (FULL).}
 \label{tab:facts}
 \end{table}
+
+\section{Other Garden Paths and Lingering Comprehension}
+\label{app:other}
+
+We tested the two item-level relations on $S$ for two further constructions with targets of the same construction.
+For NP/S garden paths neither relation appeared.
+For main-verb/reduced-relative garden paths the error relation appeared in six of nine models and the commitment relation in none.
+NP/S reanalysis keeps the noun phrase inside the verb's complement, whereas NP/Z and main-verb/reduced-relative reanalysis remove a committed attachment \citep{sturt1996}, which may explain why only the latter produce an adaptation, although the abandoned object analysis persists in both (\S\ref{sec:residue}).
+
+LMs answer \ex{Did the man hunt the deer?} with yes after the garden-path sentence much more often than after its comma version, and more so when the ambiguous region is longer, as human readers do \citep{christianson2001}.
+Across the items of \citet{christianson2001}, however, this lingering is not positively related to the priming residue ($r$ between $-0.30$ and $0.15$ in the ten models that answer the unambiguous control questions correctly), although both measures have split-half reliabilities between 0.77 and 0.98.
+Question answering and priming measure different properties, so studies of lingering in LMs \citep{li2024incremental,amouyal2025} and the residue are not interchangeable.
 
 \section{Coding of Sampled Completions}
 \label{app:coding}
