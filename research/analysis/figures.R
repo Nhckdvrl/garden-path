@@ -7,11 +7,16 @@
 #   Okabe & Ito (2008) colours, checked for colour-vision deficiency with the dataviz validator.
 # - estimates per model are plotted against parameter count on a log axis; model family is the point shape,
 #   filled for base models and open for instruction-tuned or post-trained models.
-# - theme_bw with grey facet strips, as in the psycholinguistic LM literature; fonts embedded through cairo.
+# - theme_bw with grey facet strips, as in the psycholinguistic LM literature; Source Sans 3 embedded through cairo.
 suppressMessages({library(ggplot2); library(patchwork); library(data.table); library(ggrepel)})
 ROOT <- getwd()
-R <- file.path(ROOT, "results/gp"); TAB <- file.path(ROOT, "paper/tables"); OUT <- file.path(ROOT, "paper/figures")
-BLUE <- "#0072B2"; VERM <- "#D55E00"; GREY <- "grey45"; FONT <- "Nimbus Sans"
+R <- file.path(ROOT, "results/gp"); TAB <- file.path(ROOT, "paper/tables")
+OUT <- Sys.getenv("GP_FIG_OUT", file.path(ROOT, "paper/figures"))   # override to draw font or layout variants elsewhere
+BLUE <- "#0072B2"; VERM <- "#D55E00"; GREY <- "grey45"; FONT <- Sys.getenv("GP_FONT", "Source Sans 3")
+# Source Sans 3 (Adobe, SIL Open Font License): https://github.com/adobe-fonts/source-sans (TTF/SourceSans3-{Regular,
+# Semibold,Bold}.ttf in ~/.local/share/fonts, then fc-cache). Chosen over Nimbus Sans, Times, Fira Sans, Lato, Inter and
+# IBM Plex Sans after rendering all figures in each: clean at small sizes and narrow enough that no label is clipped.
+if (!nzchar(system(paste0("fc-list '", FONT, "'"), intern = TRUE)[1] %||% "")) stop("font not installed: ", FONT)
 
 META <- fread(text = "model,label,family,params,type
 gpt2,GPT-2,GPT-2,0.124,base
@@ -42,7 +47,7 @@ FAMILIES <- c("GPT-2", "Pythia", "Llama", "Mistral", "Gemma", "Qwen")
 SHAPES_FILLED <- c("GPT-2" = 4, Pythia = 22, Llama = 24, Mistral = 25, Gemma = 23, Qwen = 21)
 META[, family := factor(family, FAMILIES)]
 
-theme_paper <- function(base = 8) {
+theme_paper <- function(base = 9) {
   theme_bw(base_size = base, base_family = FONT) +
     theme(panel.grid.minor = element_blank(), panel.grid.major = element_line(colour = "grey90", linewidth = 0.3),
           panel.border = element_rect(colour = "grey55", linewidth = 0.4),
@@ -78,7 +83,7 @@ fig_residue <- function() {
     geom_rect(data = band, aes(xmin = 0.03, xmax = 300, ymin = lo, ymax = hi), inherit.aes = FALSE, fill = "grey85") +
     geom_hline(data = band, aes(yintercept = est), colour = "grey40", linewidth = 0.35, linetype = "22") +
     model_points(d, BLUE) + facet_wrap(~set, nrow = 1) + coord_cartesian(xlim = c(0.11, 75)) +
-    labs(x = "Parameters (billions)", y = "Verb × comma interaction on L (nats)")
+    labs(x = "Parameters (billions)", y = "Interaction on L (nats)")
   g <- lmm[analysis == "gen_v1"][, set := "Sampled continuations"]
   b <- ggplot(g, aes(params, est)) + model_points(g, BLUE) + facet_wrap(~set) +
     labs(x = "Parameters (billions)", y = "Interaction (log-odds)") + guides(shape = "none")
@@ -113,7 +118,7 @@ fig_twoeffects <- function() {
     geom_point(colour = col, size = 0.9, alpha = 0.75) +
     geom_smooth(method = "lm", formula = y ~ x, colour = col, fill = col, alpha = 0.18, linewidth = 0.6) +
     labs(x = xl, y = "Residue on S per prime family", subtitle = lab) + theme_paper() +
-    theme(plot.subtitle = element_text(size = 6.5, colour = "grey25", margin = margin(0, 0, 2, 0)))
+    theme(plot.subtitle = element_text(size = 7.5, colour = "grey25", margin = margin(0, 0, 2, 0)))
   a <- sc("commit", BLUE, "Object expectation (z)")
   b <- sc("err", VERM, "Garden-path strength (z)") + theme(axis.title.y = element_blank()) + labs(subtitle = " ")
   pd <- position_dodge(width = 0.09)
@@ -141,7 +146,7 @@ fig_patching <- function() {
     geom_point(aes(shape = family), fill = "white", size = 1.5, stroke = 0.6, position = pd) +
     scale_colour_manual(values = c(BLUE, VERM), name = "Replaced") + scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
     x_params + coord_cartesian(ylim = c(-0.4, 1.9)) +
-    labs(x = "Parameters (billions)", y = "Residue retained after patching") +
+    labs(x = "Parameters (billions)", y = "Residue retained") +
     theme_paper() + theme(legend.position = c(0.02, 0.98), legend.justification = c(0, 1), legend.background = element_blank())
   b0 <- fread(file.path(R, "E013/summary_b.csv"))[measure == "L" & grepl("__layers$", run)]
   b0[, model := sub("__layers", "", run)]
@@ -150,10 +155,10 @@ fig_patching <- function() {
   b <- ggplot(b0, aes(depth, est, group = label)) +
     geom_hline(yintercept = 1, colour = "grey30", linewidth = 0.3, linetype = "22") +
     geom_line(colour = BLUE, linewidth = 0.5) + geom_point(aes(shape = family), colour = BLUE, fill = "white", size = 1.5, stroke = 0.6) +
-    geom_text(data = b0[depth == 0], aes(label = c("Mistral-7B" = "Mistral-7B", "Llama-3.1-8B-Inst." = "Llama-8B-I", "Qwen2.5-7B" = "Qwen-7B")[label]), size = 2.1, family = FONT,
-              colour = "grey20", hjust = 1, nudge_x = -0.04) +
+    geom_text(data = b0[depth == 0], aes(label = c("Mistral-7B" = "Mistral-7B", "Llama-3.1-8B-Inst." = "Llama-8B-I", "Qwen2.5-7B" = "Qwen-7B")[label]), size = 2.6, family = FONT,
+              colour = "grey20", hjust = 1, nudge_x = -0.07) +
     scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
-    scale_x_continuous(breaks = first, labels = c("0", "1/4", "1/2", "3/4"), limits = c(-0.6, 0.8)) +
+    scale_x_continuous(breaks = first, labels = c("0", "1/4", "1/2", "3/4"), limits = c(-0.75, 0.8)) +
     labs(x = "First layer replaced (fraction of depth)", y = "Residue retained") + theme_paper()
   # controls (E016): which replacement removes the residue
   s16 <- fread(file.path(R, "E016/summary_models.csv"))
@@ -161,7 +166,7 @@ fig_patching <- function() {
               s16[, .(model, cond = "Same\nanalysis", rho = rho_SAME)],
               s16[, .(model, cond = "Intrans.\ndonor", rho = rho_NBD)],
               s16[, .(model, cond = "Role\ndirection", rho = rho_ROLE)],
-              s16[, .(model, cond = "Random\ndirection", rho = rho_RAND)])
+              s16[, .(model, cond = "Random\ndir.", rho = rho_RAND)])
   c0[, cond := factor(cond, unique(cond))]
   c0 <- merge(c0, META, by = "model")
   c0[, col := ifelse(cond == "Comma\ndonor", BLUE, GREY)]
@@ -171,7 +176,7 @@ fig_patching <- function() {
     geom_point(aes(shape = family, colour = col), fill = "white", size = 1.4, stroke = 0.6,
                position = position_jitter(width = 0.13, height = 0, seed = 1)) +
     scale_colour_identity() + scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
-    labs(x = NULL, y = "Residue retained") + theme_paper() + theme(axis.text.x = element_text(size = 6, lineheight = 0.85))
+    labs(x = NULL, y = "Residue retained") + theme_paper() + theme(axis.text.x = element_text(size = 6.8, lineheight = 0.85))
   p <- (a | b | c) + plot_layout(widths = c(1.25, 1, 1.45)) + plot_annotation(tag_levels = "A")
   save(p, "fig_patching", 6.3, 2.05)
 }
@@ -186,26 +191,26 @@ fig_facts <- function() {
     geom_linerange(aes(xmin = R_lo, xmax = R_hi), colour = BLUE, linewidth = 0.5) +
     geom_point(aes(shape = family, fill = ifelse(type == "base", BLUE, "white")), colour = BLUE, size = 1.5, stroke = 0.5) +
     scale_shape_manual(values = SHAPES_FILLED, guide = "none") + scale_fill_identity() +
-    labs(x = "Pull (nats)", y = NULL) + theme_paper(8.5)
+    labs(x = "Pull (nats)", y = NULL) + theme_paper(9.5)
   kk <- melt(k[R_none > 0, .(label, family, ans = rho_KO_ANS_CLAIM, all = rho_KO_ALL_CLAIM)], id.vars = c("label", "family"))
   kk[, label := factor(label, ord)]
-  kk[, variable := factor(ifelse(variable == "ans", "the answer", "all later tokens"), c("the answer", "all later tokens"))]
+  kk[, variable := factor(ifelse(variable == "ans", "answer", "all later"), c("answer", "all later"))]
   lim <- c(-0.5, 1.9)
   kk[, shown := pmin(pmax(value, lim[1]), lim[2])]
   b <- ggplot(kk, aes(shown, label, colour = variable)) +
     geom_vline(xintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
     geom_point(size = 1.6) +
-    geom_text(data = kk[value < lim[1]], aes(label = sprintf("\u2212%.1f", -value)), size = 2.4, family = FONT,
+    geom_text(data = kk[value < lim[1]], aes(label = sprintf("\u2212%.1f", -value)), size = 2.8, family = FONT,
               hjust = 0, nudge_x = 0.12, show.legend = FALSE) +
-    geom_text(data = kk[value > lim[2]], aes(label = sprintf("%.1f", value)), size = 2.4, family = FONT,
+    geom_text(data = kk[value > lim[2]], aes(label = sprintf("%.1f", value)), size = 2.8, family = FONT,
               hjust = 1, nudge_x = -0.07, show.legend = FALSE) +
-    annotate("text", x = 0.7, y = "Qwen2.5-7B-Inst.", label = "pull reversed", size = 2.4, family = FONT, colour = "grey40") +
+    annotate("text", x = 0.7, y = "Qwen2.5-7B-Inst.", label = "pull reversed", size = 2.8, family = FONT, colour = "grey40") +
     scale_colour_manual(values = c("grey15", "grey62"), name = "Blocked for") +
     scale_x_continuous(limits = lim, breaks = c(0, 1)) +
     scale_y_discrete(drop = FALSE) +
-    labs(x = "Pull retained", y = NULL) + theme_paper(8.5) +
+    labs(x = "Pull retained", y = NULL) + theme_paper(9.5) +
     theme(axis.text.y = element_blank(), axis.ticks.y = element_blank(), legend.position = "bottom",
-          legend.text = element_text(size = 7.5), legend.title = element_text(size = 7.5),
+          legend.text = element_text(size = 8.5), legend.title = element_text(size = 8.5),
           legend.box.margin = margin(-6, 0, 0, 0)) + guides(colour = guide_legend(nrow = 1))
   p <- (a | b) + plot_layout(widths = c(1, 1.1), guides = "collect") + plot_annotation(tag_levels = "A") &
     theme(legend.position = "bottom")
@@ -227,8 +232,8 @@ fig_generation <- function() {
                                    "Verb × comma interaction" = BLUE), name = NULL,
                         breaks = c("Garden-path minus comma prime", "Same, without self-written\ngarden-path completions", "Verb × comma interaction")) +
     guides(colour = guide_legend(ncol = 1, override.aes = list(shape = c(16, 15, 18)))) +
-    labs(x = "Difference in transitive continuations (points)", y = NULL) +
-    theme_paper(8) + theme(legend.position = "top", legend.justification = "left", legend.text = element_text(size = 7.5),
+    labs(x = "Difference in transitive continuations", y = NULL) +
+    theme_paper(9.5) + theme(legend.position = "top", legend.justification = "left", legend.text = element_text(size = 8.5),
                            legend.box.margin = margin(0, 0, -4, 0))
   save(p, "fig_generation_col", 3.15, 2.25)
 }
