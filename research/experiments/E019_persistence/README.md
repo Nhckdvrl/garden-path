@@ -52,3 +52,19 @@ Coverage, failures and all numbers are added below, whatever they are.
 2. The residue contribution persists longer: interval below 0 in both models.
 3. No difference: interval includes 0 in at least one model; reported with both retained fractions.
 Secondary: if d_NP shrinks with k while d_all does not, the noun phrase's influence is increasingly relayed by later positions rather than read directly.
+
+### E019b results (2 models, 2026-12-05; `analyze_patch.py`, `results/gp/E019b_summary.csv`)
+
+Effects on S of replacing each span (nats, 95% intervals), at k intervening sentences:
+
+| model | contribution | k = 0 | k = 2 | k = 8 | retained at k = 8 |
+|---|---|---|---|---|---|
+| Llama-3.1-8B-Instruct | noun phrase (residue) | −0.83 [−0.96, −0.71] | −0.77 | −0.64 [−0.77, −0.52] | 0.77 [0.65, 0.89] |
+| | main clause (adaptation) | +1.33 [+1.11, +1.55] | +1.13 | +0.88 [+0.64, +1.11] | 0.66 [0.55, 0.77] |
+| Mistral-7B | noun phrase (residue) | −0.55 [−0.66, −0.46] | −0.37 | −0.35 [−0.43, −0.27] | 0.63 [0.53, 0.73] |
+| | main clause (adaptation) | +0.93 [+0.74, +1.11] | +0.64 | +0.55 [+0.37, +0.72] | 0.59 [0.47, 0.70] |
+
+Difference ret_MC − ret_NP: Llama −0.10 [−0.25, +0.04]; Mistral −0.04 [−0.18, +0.08].
+
+**Frozen outcome: 3 (no difference) in both models.** On the same readout, both contributions decline over the first sentences and keep 59–77% of their size after eight intervening sentences, where both are still reliable. The net effect of replacing the noun phrase and recomputing everything after it (`all`) stays near zero on S at every distance, the two contributions cancelling as at k = 0.
+Secondary: on L, `all` shrinks with k in step with the direct noun-phrase effect, so there is no sign that the noun phrase's influence is increasingly relayed by later positions.
