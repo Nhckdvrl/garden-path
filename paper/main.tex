@@ -21,7 +21,7 @@
 \usepackage[inline]{enumitem}
 \usepackage{adjustbox}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta}
+\usetikzlibrary{arrows.meta,calc}
 \definecolor{gpblue}{HTML}{0072B2}
 \definecolor{gporange}{HTML}{D55E00}
 
@@ -46,31 +46,34 @@ The same reanalysis also leaves an influence in the opposite direction.
 Manipulating the primes within item families shows that a stronger commitment to the abandoned analysis raises its effect on later text and a larger error at the disambiguation lowers it, so on comprehension-like measures the two cancel.
 The two influences are carried by different positions of the prime.
 Removing the noun phrase's states, which were computed under the object analysis, and implanting them into a sentence that never took that analysis give mirror-image results.
-Both influences keep most of their size over eight intervening sentences and decay at the same rate.
+Both influences keep most of their size over eight intervening sentences, and on a common readout they decay at similar rates.
 A reanalysis thus adds an influence of the resolved structure without removing that of the abandoned one, which bears on accounts of priming as error-driven learning and on correcting language models by appending to their context.
 \end{abstract}
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\footnotesize, >=Stealth, box/.style={text width=3.1cm, align=center, rounded corners, inner sep=3pt}]
-\node[anchor=west, inner sep=1pt] (pre) at (0,0) {While the man hunted};
-\node[anchor=west, inner sep=1.5pt, fill=gpblue!15, draw=gpblue] (np) at (pre.east) {the deer};
-\node[anchor=west, inner sep=1.5pt, fill=gporange!15, draw=gporange] (mc) at ([xshift=2pt]np.east) {ran into the woods.};
-\node[box, text=gpblue] (npl) at (1.7,-1.0) {computed under the object analysis};
-\node[box, text=gporange] (mcl) at (5.6,-1.0) {computed after the disambiguation};
-\draw[->, gpblue] (np.south) -- (npl.north);
-\draw[->, gporange] (mc.south) -- (mcl.north);
-\node[box, draw=gpblue] (r) at (1.7,-2.2) {\textbf{residue}: grows with the commitment to the object analysis};
-\node[box, draw=gporange] (a) at (5.6,-2.2) {\textbf{adaptation}: grows with the error at the disambiguation};
-\draw[->, gpblue] (npl) -- (r); \draw[->, gporange] (mcl) -- (a);
-\node[text width=7.4cm, align=center] (t) at (3.65,-3.5) {next sentence: \emph{While the nurse washed \ldots}\\[1pt]
-object attachment: \textcolor{gpblue}{raised}\quad surprise at a later garden path: \textcolor{gpblue}{raised} and \textcolor{gporange}{lowered}};
-\draw[->] (r.south) -- (r.south |- t.north); \draw[->] (a.south) -- (a.south |- t.north);
-\end{tikzpicture}
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[font=\normalsize, >=Stealth, tok/.style={inner sep=2pt, outer sep=0pt, rounded corners=1.5pt},
+  note/.style={font=\footnotesize, align=center, inner sep=1pt}]
+\node[anchor=west, tok] (w) at (0,0) {While the man hunted};
+\node[anchor=west, tok, fill=gpblue!14, draw=gpblue, line width=0.6pt] (np) at ([xshift=2pt]w.east) {the deer};
+\node[anchor=west, tok, fill=gporange!14, draw=gporange, line width=0.6pt] (mc) at ([xshift=2pt]np.east) {ran into the woods.};
+\node[note, text=gpblue, anchor=south] at ([yshift=2pt]w.north east) {commitment\\[-1pt]to an object};
+\node[note, text=gporange, anchor=south] at ([yshift=2pt, xshift=-12pt]mc.north) {error at\\[-1pt]\emph{ran}};
+\node[note, text=gpblue, anchor=north east] (npn) at ([yshift=-3pt, xshift=10pt]np.south) {states computed under\\[-1pt]the object analysis};
+\node[note, text=gporange, anchor=north west] (mcn) at ([yshift=-3pt, xshift=-4pt]mc.south) {states computed after\\[-1pt]the disambiguation};
+\draw[dashed, black!35] (-0.1,-1.75) -- (8.6,-1.75) node[pos=0.0, anchor=west, fill=white, note, text=black!60] {0 to 8 sentences};
+\node[anchor=west, tok, fill=black!5, draw=black!50] (tg) at (1.2,-2.75) {While the nurse washed the baby};
+\node[anchor=west, inner sep=1pt] at (tg.east) {\,\ldots};
+\draw[->, gpblue, line width=0.9pt] (npn.south) to[out=-95, in=90] node[pos=0.8, left, note]{\textbf{residue}} ([xshift=-16pt]tg.north);
+\draw[->, gporange, line width=0.9pt] (mcn.south) to[out=-90, in=90] node[pos=0.8, right, note]{\textbf{adaptation}} ([xshift=26pt]tg.north);
+\node[note, anchor=north, align=center] at ([yshift=-3pt]tg.south -| 3.9,0) {object attachment: \textcolor{gpblue}{raised}\\
+  surprise at a later garden path: \textcolor{gpblue}{raised} $+$ \textcolor{gporange}{lowered} $\approx 0$};
+\end{tikzpicture}}
 \caption{One reanalysis, two influences on later text.
-The states of \ex{the deer} were computed under the abandoned object analysis and carry a residue of it (\S\ref{sec:residue}, \S\ref{sec:mechanism}).
-The states computed after the disambiguation carry an adaptation toward the resolved structure.
-The two push later processing in opposite directions (\S\ref{sec:twoforces}) and last equally long (\S\ref{sec:persistence}).}
+The states of \ex{the deer} were computed under the abandoned object analysis and carry a residue of it, which grows with the commitment to that analysis (\S\ref{sec:residue}, \S\ref{sec:twoforces}).
+The states computed after the disambiguation carry an adaptation toward the resolved structure, which grows with the error at \ex{ran}.
+The two act in opposite directions on later comprehension (\S\ref{sec:mechanism}) and persist over several sentences (\S\ref{sec:persistence}).}
 \label{fig:schema}
 \end{figure}
 
@@ -109,7 +112,7 @@ On the comprehension-like measure its net effect is close to zero, because the r
 Manipulating the primes within item families, we find that a stronger commitment to the object analysis raises the effect of the prime and a larger disambiguation error lowers it (\S\ref{sec:twoforces}).
 The two influences are carried by different positions.
 Removing the object-analysis states of the noun phrase and implanting them into a sentence that never took the object analysis give mirror-image results (\S\ref{sec:mechanism}).
-Both influences keep most of their size over eight intervening sentences and decay at the same rate (\S\ref{sec:persistence}).
+Both influences keep most of their size over eight intervening sentences and decay at similar rates (\S\ref{sec:persistence}).
 As a contrast case, we test statements that the context explicitly corrects, where the overridden content is written in the context (\S\ref{sec:facts}).
 
 Our contributions are as follows.
@@ -292,7 +295,7 @@ In the two largest models, where the residue is read entirely from the noun phra
 
 \paragraph{What the states carry.}
 States of the same tokens computed under the object analysis in a different context leave the residue intact, whereas states from an intransitive prime remove it like the comma donor (Figure~\ref{fig:mechanism}c).
-The effect of the replacement therefore lies in the analysis that the states encode.
+The effect of the replacement thus lies in the analysis that the states encode.
 Replacing the noun-phrase states only in the upper half of the network has no effect, so later text reads the abandoned analysis from the noun phrase's keys and values in the lower and middle layers (Appendix~\ref{app:patching}).
 A linear probe trained on noun phrases without a comma, object against subject, classifies noun phrases after a comma with 96\% to 99\% accuracy, but moving the states along the probe direction removes less of the residue than replacing them, in six of seven models.
 The abandoned analysis is thus spread over more than one direction of the noun phrase's representation.
@@ -370,7 +373,7 @@ The human study compared transitive completions after \cond{gp} and \cond{cue} p
 In LMs this raw contrast is reliably positive in only 4 of 12 models, because the models also copy the prime's punctuation.
 After a garden-path prime, up to 29\% of the continuations are themselves comma-less garden-path sentences, against 0.2\% to 2.4\% after a comma prime, and they are even more frequent after a comma-less intransitive prime.
 The raw contrast counts them against the residue.
-Without them the raw contrast is positive in all 12 models.
+Without them the raw contrast is positive in all 12 models (Appendix~\ref{app:transfer}).
 Human participants completed the fragments aloud, and crossing the comma with the verb is needed to transfer the paradigm to text.
 Lingering misinterpretation in question answering \citep{christianson2001} does not track the residue across items (Appendix~\ref{app:other}), in line with the finding of \citet{hanna2025} that comprehension answers hardly use the garden-path features.
 
