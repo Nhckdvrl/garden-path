@@ -109,6 +109,9 @@ def main():
     # NP patches applied only from a fraction of the depth onward (cells "NPfrom<frac>")
     ap.add_argument("--donor", default="CUE", choices=["CUE", "NB"])
     ap.add_argument("--from_layers", default="", help="comma-separated depth fractions, e.g. 0,0.25,0.5,0.75")
+    # E020 (implant): recipients CUE and NC receive the noun-phrase states of GP and NB (reverse of E013);
+    # unpatched GP and NB are scored as baselines. Writes <tag>__implant.scores.csv.gz with --suffix __implant.
+    ap.add_argument("--implant", action="store_true")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     fams = {json.loads(l)["family_id"]: json.loads(l) for l in open(FAMS)}
@@ -130,10 +133,13 @@ def main():
             tails = [(pre, cont) for _, _, pre, cont in tg]
             jobs = {}
             enc = {c: enc_prime(tok, P[c], f["np"]) for c in ["GP", "CUE", "NB", "NC"]}
-            for c in ["CUE", "NC"]:
+            for c in (["GP", "NB"] if a.implant else ["CUE", "NC"]):
                 kv, _, last = run_prefix(model, enc[c][0])
                 jobs[c] = (kv, len(enc[c][0]), last)
-            pairs = [("GP", "CUE"), ("NB", "NC")] if a.donor == "CUE" else [("GP", "NB"), ("NB", "NB")]
+            if a.implant:
+                pairs = [("CUE", "GP"), ("NC", "NB")]
+            else:
+                pairs = [("GP", "CUE"), ("NB", "NC")] if a.donor == "CUE" else [("GP", "NB"), ("NB", "NB")]
             nL = len(layers_of(model))
             for rec, don in pairs:
                 ids, npp, mcp = enc[rec]
