@@ -47,7 +47,7 @@ Manipulating the primes within item families shows that a stronger commitment to
 The two influences are carried by different positions of the prime.
 Removing the noun phrase's states, which were computed under the object analysis, and implanting them into a sentence that never took that analysis give mirror-image results.
 Both influences keep most of their size over eight intervening sentences, and on a common readout they decay at similar rates.
-A reanalysis thus adds an influence of the resolved structure without removing that of the abandoned one, which bears on accounts of priming as error-driven learning and on correcting language models by appending to their context.
+A reanalysis adds an influence of the resolved structure without removing that of the abandoned one, which bears on accounts of priming as error-driven learning and on correcting language models by appending to their context.
 \end{abstract}
 
 \begin{figure}[t]
@@ -291,7 +291,7 @@ On $S$ the result mirrors removal in all nine models (Figure~\ref{fig:mechanism}
 The implanted noun phrase raises the residue, and the main-clause states recomputed after it lower the residue.
 A sentence that never contained the reanalysis acquires both influences once it contains states computed under the object analysis.
 On $L$ the implant produces a residue in 8 of 9 models, and its size follows how much removal had taken away (Figure~\ref{fig:mechanism}b).
-In the two largest models, where the residue is read entirely from the noun phrase, the implant reproduces all of it.
+In the two largest models, where removing the noun phrase takes away all of the residue, the implant reproduces all of it.
 
 \paragraph{What the states carry.}
 States of the same tokens computed under the object analysis in a different context leave the residue intact, whereas states from an intransitive prime remove it like the comma donor (Figure~\ref{fig:mechanism}c).
@@ -390,7 +390,7 @@ We study English NP/Z garden paths in depth and NP/S and main-verb/reduced-relat
 Our models are open models up to 70B parameters, because the analyses require exact log-probabilities and internal states.
 The within-family manipulation, the patching experiments and the persistence experiments were run on two to nine of the 24 models, chosen to span families and sizes.
 The verb $\times$ comma design was adopted after inspecting the first two models of the discovery set, and its confirmation rests on held-out items and pre-specified predictions, some of which failed (Appendix~\ref{app:prereg}).
-The implant reproduces less than half of the residue on $L$ in six of nine models, so the noun-phrase states are fully sufficient only in the models that read the residue entirely from them.
+The implant reproduces less than half of the residue on $L$ in six of nine models, so the noun-phrase states suffice for the whole residue only in the models where removing them takes all of it away.
 The intervening sentences in the persistence experiment are short copular sentences, and other material may shorten or lengthen the influences.
 The overridden statements are templated, and the coding of sampled continuations is rule-based.
 We derive a prediction for human readers but do not test it.
