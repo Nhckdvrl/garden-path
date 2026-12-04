@@ -242,14 +242,14 @@ Error-driven learning ties it to the error at the disambiguation, the surprisal 
 The two properties are only weakly correlated across families (median $r=0.22$).
 With both as predictors, commitment raises the residue on $S$ and error lowers it, each reliably in 17 of 22 models (Figure~\ref{fig:quadrant}a).
 Commitment also raises the residue on $L$ (14 of 22 models).
-The error effect is specific to garden-path resolutions, since on the comma version of the target, where the disambiguating word is expected, the error has little effect.
+On the comma version of the target, where the disambiguating word is expected, the error effect is near zero in the typical model and reliable in 7 of 22, so it mainly concerns garden-path resolutions.
 
 \paragraph{The error lies at the disambiguation.}
 Garden-path strength varies between families together with other properties.
 We first manipulated it alone, keeping each prime up to the noun phrase fixed, which fixes the object analysis, and varying only the continuation of the main clause.
 More surprising disambiguations lowered the residue on $S$ in the five models whose between-family analysis had shown an error effect, and not in the two in which it had not.
 Surprisal summed over the whole continuation predicts little, so the relevant error is the one at the point where the object analysis fails.
-On the items of \citet{christianson2001}, where the plausibility of the object changes only the main-clause continuation, the same within-family relation is negative in all ten models that answer the comprehension controls correctly.
+On the items of \citet{christianson2001}, where the plausibility of the object changes only the main-clause continuation, the same within-family relation is negative in all ten models that answer the comprehension controls correctly, reliably in three.
 
 \paragraph{Manipulated within families.}
 Families differ in many properties at once, so we manipulated both within families.
@@ -331,13 +331,12 @@ Both influences are read from states that remain in the context, and on the comm
 
 In a garden path the abandoned content was inferred by the model.
 As a contrast, we test content that the context states and then corrects.
-We built 200 items from ten frames (\ex{The meeting is on Thursday. Correction: The meeting is on Monday.}) and measured, after \ex{To confirm, the meeting is on}, how much more likely the overridden value is than the correct one, relative to a control that mentions the overridden value about another entity.
-The overridden value pulls later predictions toward itself in eight of nine models up to 70B (Figure~\ref{fig:facts}a).
+We built 196 items from ten frames (\ex{The meeting is on Thursday. Correction: The meeting is on Monday.}) and measured, after \ex{To confirm, the meeting is on}, how much more likely the overridden value is than the correct one, relative to a control that mentions the overridden value about another entity.
+The overridden value pulls later predictions toward itself in eight of nine models up to 70B, and Qwen2.5-7B-Instruct moves away from it (Figure~\ref{fig:facts}a).
 Attention knockout shows two routes (Figure~\ref{fig:facts}b).
 In five models, blocking the answer's attention to the overridden statement leaves the pull intact and blocking all later positions removes it, so later positions relay the value.
 In Qwen2.5-7B, Qwen2.5-32B and Llama-3.1-70B, blocking the answer's own access already halves or removes the pull, so the answer reads the statement directly, as later text reads the abandoned noun phrase.
 Replacing the states of the overridden statement with states computed after a warning (\ex{Mistake:}) leaves the pull largely intact (Appendix~\ref{app:facts}).
-Qwen2.5-7B-Instruct is the exception, moving away from the overridden value.
 Overridden content persists whether it was inferred or stated, and the route depends on the model.
 
 \begin{figure}[t]
