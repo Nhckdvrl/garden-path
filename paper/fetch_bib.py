@@ -12,6 +12,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = {
     # key: (kind, id, expected title)
+    "cheng2026drag": ("arxiv", "2602.04288", "Contextual Drag: How Errors in the Context Affect LLM Reasoning"),
+    "zhou2026belief": ("arxiv", "2606.27206", "Syntactic Belief Update as the Driver of Garden Path Processing Difficulty"),
     "amouyal2025": ("acl", "2025.acl-long.403", "When the LM misunderstood the human chuckled"),
     "amouyal2026": ("acl", "2026.acl-long.1040", "Comparing human and language models sentence processing difficulties on complex structures"),
     "yoshida2026": ("acl", "2026.acl-long.1694", "An Existence Proof for Neural Language Models That Can Explain Garden-Path Effects via Surprisal"),

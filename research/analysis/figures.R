@@ -310,16 +310,18 @@ fig_phenomenon <- function() {
     scale_x_discrete(expand = expansion(add = c(0.45, 0.85))) +
     labs(x = "Prime", y = "Object attachment L (centred)", title = "(a) Verb × comma") + theme_paper(8.5) + theme(aspect.ratio = 1)
   # (b) the interaction for the garden path and its controls, estimate across models
-  pk <- c(pooled_E002_tb_L = "real\nobject", pooled_E002_gp_L = "garden\npath", pooled_E009_nom_L = "case",
-          pooled_E011_pass_L = "pas-\nsive", pooled_E007_gp_L = "NP/S")
+  # real object prime (reference), garden-path residue with the comma baseline, with the case baseline (pronoun "they",
+  # which cannot be an object), and the passive prime with the same local string (should be null)
+  pk <- c(pooled_E002_tb_L = "real\nobject", pooled_E002_gp_L = "garden\npath", pooled_E009_nom_L = "case\nbaseline",
+          pooled_E011_pass_L = "passive\nstring")
   b0 <- pooled[analysis %in% names(pk)][, lab := factor(pk[analysis], pk)]
-  b0[, col := fcase(analysis == "pooled_E002_gp_L", BLUE, analysis == "pooled_E002_tb_L", "grey20", default = GREY)]
+  b0[, col := fcase(analysis %in% c("pooled_E002_gp_L", "pooled_E009_nom_L"), BLUE, analysis == "pooled_E002_tb_L", "grey20", default = GREY)]
   b <- ggplot(b0, aes(lab, est)) + geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
     geom_linerange(aes(ymin = lo, ymax = hi, colour = col), linewidth = 0.7) +
     geom_point(aes(colour = col), size = 2.2) +
     geom_text(aes(y = hi, label = sprintf("%.2f", est), colour = col), vjust = -0.6, size = 2.5, family = FONT, fontface = "bold") +
     scale_colour_identity() + scale_y_continuous(expand = expansion(mult = c(0.05, 0.15))) +
-    labs(x = NULL, y = "Verb × comma interaction (nats)", title = "(b) Garden path vs controls") +
+    labs(x = NULL, y = "Verb × comma interaction (nats)", title = "(b) Against controls") +
     theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 6.8, lineheight = 0.85))
   # (c) replication: one point per model and item set
   sets <- c(full_E002_gp_L = "discovery", full_E005_gp_L = "held-out", full_E003_gp_L = "human\nitems")
@@ -338,7 +340,7 @@ fig_phenomenon <- function() {
             "new clause, no comma" = "new\ncl.", "ambiguous" = "?")
   g[, lab := factor(cats[category], cats)]
   g[, col := fcase(category %in% c("transitive", "other intransitive"), BLUE,
-                   category %in% c("new clause, comma", "new clause, no comma"), VERM, default = GREY)]
+                   category %in% c("new clause, comma", "new clause, no comma"), GREY, default = "grey65")]
   gm <- g[, .(m = mean(pp), col = col[1], ty = if (mean(pp) > 0) max(pp) + 1.2 else min(pp) - 1.2), by = lab]
   d <- ggplot(g, aes(lab, pp)) + geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
     geom_point(aes(colour = col), alpha = 0.6, size = 1.2, position = position_jitter(width = 0.15, height = 0, seed = 3)) +
@@ -380,8 +382,8 @@ fig_quadrant <- function() {
   w <- dcast(e, model + family + type + measure ~ term, value.var = c("est", "lo", "hi"))
   setnames(w, c("est_commitment", "lo_commitment", "hi_commitment", "est_error", "lo_error", "hi_error"), c("est_c", "lo_c", "hi_c", "est_e", "lo_e", "hi_e"))
   lims <- list(x = range(c(0, w$lo_c, w$hi_c)), y = range(c(0, w$lo_e, w$hi_e)))
-  b <- quad(w[measure == "S"], "(b) Manipulated, S", "Commitment (nats)", "Error (nats)", lims)
-  c <- quad(w[measure == "L"], "(c) Manipulated, L", "Commitment (nats)", "Error (nats)", lims)
+  b <- quad(w[measure == "S"], "(b) Manipulated, S", "Commitment (per SD)", "Error (per SD)", lims)
+  c <- quad(w[measure == "L"], "(c) Manipulated, L", "Commitment (per SD)", "Error (per SD)", lims)
   a <- a + guides(shape = guide_legend(nrow = 1, override.aes = list(fill = "grey30", colour = "grey30")))
   p <- (a | (b + guides(shape = "none")) | (c + guides(shape = "none"))) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
   save(p, "fig_quadrant", 6.3, 2.55)
