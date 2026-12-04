@@ -1,0 +1,301 @@
+model,cond,category,share
+gemma2-2b,CUE,transitive,0.4656521207676323
+gemma2-2b,CUE,"new clause, comma",0.34726806013934725
+gemma2-2b,CUE,"new clause, no comma",0.001772399462168439
+gemma2-2b,CUE,other intransitive,0.17497860897200831
+gemma2-2b,CUE,ambiguous,0.010328810658843663
+gemma2-2b,GP,transitive,0.5314753697591982
+gemma2-2b,GP,"new clause, comma",0.18243491015768243
+gemma2-2b,GP,"new clause, no comma",0.054699914435888036
+gemma2-2b,GP,other intransitive,0.21219899767754552
+gemma2-2b,GP,ambiguous,0.019190807969685857
+gemma2-2b,NB,transitive,0.5185185185185185
+gemma2-2b,NB,"new clause, comma",0.20113678034470114
+gemma2-2b,NB,"new clause, no comma",0.08232489915658232
+gemma2-2b,NB,other intransitive,0.18579635741351913
+gemma2-2b,NB,ambiguous,0.01222344456667889
+gemma2-2b,NC,transitive,0.4831316464979831
+gemma2-2b,NC,"new clause, comma",0.32544921158782547
+gemma2-2b,NC,"new clause, no comma",0.0025058061361691725
+gemma2-2b,NC,other intransitive,0.17974575235301307
+gemma2-2b,NC,ambiguous,0.009167583425009167
+gemma2-2b,TB,transitive,0.5779855763354114
+gemma2-2b,TB,"new clause, comma",0.18799657743552134
+gemma2-2b,TB,"new clause, no comma",0.02731939860652732
+gemma2-2b,TB,other intransitive,0.19465835472436133
+gemma2-2b,TB,ambiguous,0.012040092898178707
+gemma2-9b,CUE,transitive,0.44884488448844884
+gemma2-9b,CUE,"new clause, comma",0.3821659943772155
+gemma2-9b,CUE,"new clause, no comma",0.005561667277838895
+gemma2-9b,CUE,other intransitive,0.15572668377948906
+gemma2-9b,CUE,ambiguous,0.007700770077007701
+gemma2-9b,GP,transitive,0.4807480748074808
+gemma2-9b,GP,"new clause, comma",0.23279550177239947
+gemma2-9b,GP,"new clause, no comma",0.08917002811392251
+gemma2-9b,GP,other intransitive,0.18206820682068206
+gemma2-9b,GP,ambiguous,0.015218188485515219
+gemma2-9b,NB,transitive,0.47867008923114535
+gemma2-9b,NB,"new clause, comma",0.2398850996210732
+gemma2-9b,NB,"new clause, no comma",0.11587825449211588
+gemma2-9b,NB,other intransitive,0.15688791101332356
+gemma2-9b,NB,ambiguous,0.008678645642342012
+gemma2-9b,NC,transitive,0.469319154137636
+gemma2-9b,NC,"new clause, comma",0.35741351912969077
+gemma2-9b,NC,"new clause, no comma",0.0033614472558366948
+gemma2-9b,NC,other intransitive,0.1618995232856619
+gemma2-9b,NC,ambiguous,0.008006356191174673
+gemma2-9b,TB,transitive,0.5864197530864198
+gemma2-9b,TB,"new clause, comma",0.18445177851118444
+gemma2-9b,TB,"new clause, no comma",0.042476469869209145
+gemma2-9b,TB,other intransitive,0.17558978120034224
+gemma2-9b,TB,ambiguous,0.011062217332844395
+llama3.1-70b,CUE,transitive,0.6624495782911625
+llama3.1-70b,CUE,"new clause, comma",0.11373915169294707
+llama3.1-70b,CUE,"new clause, no comma",0.02114655910035448
+llama3.1-70b,CUE,other intransitive,0.14820926537098153
+llama3.1-70b,CUE,ambiguous,0.054455445544554455
+llama3.1-70b,GP,transitive,0.4836205842806503
+llama3.1-70b,GP,"new clause, comma",0.00018335166850018335
+llama3.1-70b,GP,"new clause, no comma",0.2868231267571202
+llama3.1-70b,GP,other intransitive,0.14900378926781568
+llama3.1-70b,GP,ambiguous,0.0803691480259137
+llama3.1-70b,NB,transitive,0.45018946339078353
+llama3.1-70b,NB,"new clause, comma",6.111722283339445e-05
+llama3.1-70b,NB,"new clause, no comma",0.3520963207431854
+llama3.1-70b,NB,other intransitive,0.11270015890477937
+llama3.1-70b,NB,ambiguous,0.08495293973841829
+llama3.1-70b,NC,transitive,0.6724728028358391
+llama3.1-70b,NC,"new clause, comma",0.09430387483192763
+llama3.1-70b,NC,"new clause, no comma",0.018212932404351546
+llama3.1-70b,NC,other intransitive,0.1562156215621562
+llama3.1-70b,NC,ambiguous,0.05879476836572546
+llama3.1-70b,TB,transitive,0.6705170517051705
+llama3.1-70b,TB,"new clause, comma",0.0
+llama3.1-70b,TB,"new clause, no comma",0.13060750519496395
+llama3.1-70b,TB,other intransitive,0.13164649798313163
+llama3.1-70b,TB,ambiguous,0.0672289451167339
+llama3.1-8b-instruct,CUE,transitive,0.5976653220877644
+llama3.1-8b-instruct,CUE,"new clause, comma",0.18903557022368903
+llama3.1-8b-instruct,CUE,"new clause, no comma",0.01699058794768366
+llama3.1-8b-instruct,CUE,other intransitive,0.14607016257181274
+llama3.1-8b-instruct,CUE,ambiguous,0.050238357169050236
+llama3.1-8b-instruct,GP,transitive,0.517051705170517
+llama3.1-8b-instruct,GP,"new clause, comma",0.0004889377826671556
+llama3.1-8b-instruct,GP,"new clause, no comma",0.244652243002078
+llama3.1-8b-instruct,GP,other intransitive,0.16477203275883143
+llama3.1-8b-instruct,GP,ambiguous,0.07303508128590637
+llama3.1-8b-instruct,NB,transitive,0.4647964796479648
+llama3.1-8b-instruct,NB,"new clause, comma",0.00018335166850018335
+llama3.1-8b-instruct,NB,"new clause, no comma",0.332966629996333
+llama3.1-8b-instruct,NB,other intransitive,0.12284561789512284
+llama3.1-8b-instruct,NB,ambiguous,0.07920792079207921
+llama3.1-8b-instruct,NC,transitive,0.6265737684879599
+llama3.1-8b-instruct,NC,"new clause, comma",0.13849162694047182
+llama3.1-8b-instruct,NC,"new clause, no comma",0.01595159515951595
+llama3.1-8b-instruct,NC,other intransitive,0.15994377215499328
+llama3.1-8b-instruct,NC,ambiguous,0.05903923725705904
+llama3.1-8b-instruct,TB,transitive,0.6872631707615205
+llama3.1-8b-instruct,TB,"new clause, comma",0.0006111722283339445
+llama3.1-8b-instruct,TB,"new clause, no comma",0.10481603715927149
+llama3.1-8b-instruct,TB,other intransitive,0.14319765309864319
+llama3.1-8b-instruct,TB,ambiguous,0.06411196675223078
+llama3.2-3b,CUE,transitive,0.6541987532086542
+llama3.2-3b,CUE,"new clause, comma",0.06869575846473536
+llama3.2-3b,CUE,"new clause, no comma",0.024019068573524018
+llama3.2-3b,CUE,other intransitive,0.17332844395550667
+llama3.2-3b,CUE,ambiguous,0.07975797579757976
+llama3.2-3b,GP,transitive,0.5300696736340301
+llama3.2-3b,GP,"new clause, comma",6.111722283339445e-05
+llama3.2-3b,GP,"new clause, no comma",0.2103654809925437
+llama3.2-3b,GP,other intransitive,0.17656765676567657
+llama3.2-3b,GP,ambiguous,0.08293607138491627
+llama3.2-3b,NB,transitive,0.5064784256203398
+llama3.2-3b,NB,"new clause, comma",0.0
+llama3.2-3b,NB,"new clause, no comma",0.2558366947805892
+llama3.2-3b,NB,other intransitive,0.1464368659088131
+llama3.2-3b,NB,ambiguous,0.09124801369025791
+llama3.2-3b,NC,transitive,0.6585380760298252
+llama3.2-3b,NC,"new clause, comma",0.04748808214154749
+llama3.2-3b,NC,"new clause, no comma",0.021513262437354845
+llama3.2-3b,NC,other intransitive,0.1841461923970175
+llama3.2-3b,NC,ambiguous,0.08831438699425498
+llama3.2-3b,TB,transitive,0.6515095954039849
+llama3.2-3b,TB,"new clause, comma",0.0001222344456667889
+llama3.2-3b,TB,"new clause, no comma",0.10884977386627552
+llama3.2-3b,TB,other intransitive,0.15297640875198631
+llama3.2-3b,TB,ambiguous,0.08654198753208654
+mistral-7b,CUE,transitive,0.3589414497005256
+mistral-7b,CUE,"new clause, comma",0.3799657743552133
+mistral-7b,CUE,"new clause, no comma",0.008434176751008434
+mistral-7b,CUE,other intransitive,0.2299229922992299
+mistral-7b,CUE,ambiguous,0.022735606894022736
+mistral-7b,GP,transitive,0.4636352524141303
+mistral-7b,GP,"new clause, comma",0.05989487837672656
+mistral-7b,GP,"new clause, no comma",0.09845984598459846
+mistral-7b,GP,other intransitive,0.3145703459234812
+mistral-7b,GP,ambiguous,0.06343967730106344
+mistral-7b,NB,transitive,0.49034347879232365
+mistral-7b,NB,"new clause, comma",0.057083486126390415
+mistral-7b,NB,"new clause, no comma",0.16128835105732794
+mistral-7b,NB,other intransitive,0.2585258525852585
+mistral-7b,NB,ambiguous,0.032758831438699426
+mistral-7b,NC,transitive,0.4132746607994133
+mistral-7b,NC,"new clause, comma",0.31921525485881924
+mistral-7b,NC,"new clause, no comma",0.008189707859674857
+mistral-7b,NC,other intransitive,0.23799046571323798
+mistral-7b,NC,ambiguous,0.021329910768854664
+mistral-7b,TB,transitive,0.5655787801002322
+mistral-7b,TB,"new clause, comma",0.04614350323921281
+mistral-7b,TB,"new clause, no comma",0.09405940594059406
+mistral-7b,TB,other intransitive,0.25834250091675837
+mistral-7b,TB,ambiguous,0.03587580980320254
+pythia-1.4b,CUE,transitive,0.4954773255103288
+pythia-1.4b,CUE,"new clause, comma",0.42311453367558977
+pythia-1.4b,CUE,"new clause, no comma",0.00935093509350935
+pythia-1.4b,CUE,other intransitive,0.06563989732306565
+pythia-1.4b,CUE,ambiguous,0.006417308397506418
+pythia-1.4b,GP,transitive,0.6709448722650043
+pythia-1.4b,GP,"new clause, comma",0.2082263781933749
+pythia-1.4b,GP,"new clause, no comma",0.028175039726194843
+pythia-1.4b,GP,other intransitive,0.08562522918958562
+pythia-1.4b,GP,ambiguous,0.0070284806258403614
+pythia-1.4b,NB,transitive,0.6657499083241657
+pythia-1.4b,NB,"new clause, comma",0.21843295440655178
+pythia-1.4b,NB,"new clause, no comma",0.027441633052194107
+pythia-1.4b,NB,other intransitive,0.08220266471091553
+pythia-1.4b,NB,ambiguous,0.006172839506172839
+pythia-1.4b,NC,transitive,0.5299474391883633
+pythia-1.4b,NC,"new clause, comma",0.3848551521818849
+pythia-1.4b,NC,"new clause, no comma",0.011734506784011734
+pythia-1.4b,NC,other intransitive,0.06692335900256692
+pythia-1.4b,NC,ambiguous,0.006539542843173206
+pythia-1.4b,TB,transitive,0.6507150715071507
+pythia-1.4b,TB,"new clause, comma",0.23004522674489672
+pythia-1.4b,TB,"new clause, no comma",0.037953795379537955
+pythia-1.4b,TB,other intransitive,0.07560200464490893
+pythia-1.4b,TB,ambiguous,0.005683901723505684
+qwen2.5-32b,CUE,transitive,0.6598826549321599
+qwen2.5-32b,CUE,"new clause, comma",0.13726928248380393
+qwen2.5-32b,CUE,"new clause, no comma",0.018029580735851362
+qwen2.5-32b,CUE,other intransitive,0.14283094976164284
+qwen2.5-32b,CUE,ambiguous,0.04198753208654199
+qwen2.5-32b,GP,transitive,0.5416208287495416
+qwen2.5-32b,GP,"new clause, comma",0.0001222344456667889
+qwen2.5-32b,GP,"new clause, no comma",0.28150592837061483
+qwen2.5-32b,GP,other intransitive,0.13341889744530008
+qwen2.5-32b,GP,ambiguous,0.04333211098887667
+qwen2.5-32b,NB,transitive,0.5025669233590025
+qwen2.5-32b,NB,"new clause, comma",6.111722283339445e-05
+qwen2.5-32b,NB,"new clause, no comma",0.3361447255836695
+qwen2.5-32b,NB,other intransitive,0.11392250336144726
+qwen2.5-32b,NB,ambiguous,0.047304730473047306
+qwen2.5-32b,NC,transitive,0.6854907712993522
+qwen2.5-32b,NC,"new clause, comma",0.09644297763109644
+qwen2.5-32b,NC,"new clause, no comma",0.016807236279183475
+qwen2.5-32b,NC,other intransitive,0.15389316709448722
+qwen2.5-32b,NC,ambiguous,0.047365847695880696
+qwen2.5-32b,TB,transitive,0.7051705170517052
+qwen2.5-32b,TB,"new clause, comma",0.0001222344456667889
+qwen2.5-32b,TB,"new clause, no comma",0.13384671800513384
+qwen2.5-32b,TB,other intransitive,0.11404473780711405
+qwen2.5-32b,TB,ambiguous,0.04681579269038015
+qwen2.5-7b-instruct,CUE,transitive,0.5805524996944139
+qwen2.5-7b-instruct,CUE,"new clause, comma",0.23438454956606772
+qwen2.5-7b-instruct,CUE,"new clause, no comma",0.004033736707004034
+qwen2.5-7b-instruct,CUE,other intransitive,0.14478670089231147
+qwen2.5-7b-instruct,CUE,ambiguous,0.03624251314020291
+qwen2.5-7b-instruct,GP,transitive,0.5898423175650899
+qwen2.5-7b-instruct,GP,"new clause, comma",0.007517418408507517
+qwen2.5-7b-instruct,GP,"new clause, no comma",0.21372692824838038
+qwen2.5-7b-instruct,GP,other intransitive,0.14600904534897935
+qwen2.5-7b-instruct,GP,ambiguous,0.0429042904290429
+qwen2.5-7b-instruct,NB,transitive,0.5580002444688913
+qwen2.5-7b-instruct,NB,"new clause, comma",0.003911502261337245
+qwen2.5-7b-instruct,NB,"new clause, no comma",0.28034470113678034
+qwen2.5-7b-instruct,NB,other intransitive,0.11752841950861753
+qwen2.5-7b-instruct,NB,ambiguous,0.04021513262437355
+qwen2.5-7b-instruct,NC,transitive,0.6367192274783033
+qwen2.5-7b-instruct,NC,"new clause, comma",0.15694902823615695
+qwen2.5-7b-instruct,NC,"new clause, no comma",0.0033003300330033004
+qwen2.5-7b-instruct,NC,other intransitive,0.16037159271482704
+qwen2.5-7b-instruct,NC,ambiguous,0.04265982153770933
+qwen2.5-7b-instruct,TB,transitive,0.72668377948906
+qwen2.5-7b-instruct,TB,"new clause, comma",0.003667033370003667
+qwen2.5-7b-instruct,TB,"new clause, no comma",0.09882654932159883
+qwen2.5-7b-instruct,TB,other intransitive,0.1319520840972986
+qwen2.5-7b-instruct,TB,ambiguous,0.03887055372203887
+qwen2.5-7b,CUE,transitive,0.6467424520229801
+qwen2.5-7b,CUE,"new clause, comma",0.11288351057327956
+qwen2.5-7b,CUE,"new clause, no comma",0.01155115511551155
+qwen2.5-7b,CUE,other intransitive,0.1738784989610072
+qwen2.5-7b,CUE,ambiguous,0.05494438332722161
+qwen2.5-7b,GP,transitive,0.5634396773010635
+qwen2.5-7b,GP,"new clause, comma",6.111722283339445e-05
+qwen2.5-7b,GP,"new clause, no comma",0.23884610683290552
+qwen2.5-7b,GP,other intransitive,0.1499205476103166
+qwen2.5-7b,GP,ambiguous,0.047732551032881064
+qwen2.5-7b,NB,transitive,0.5174795257303508
+qwen2.5-7b,NB,"new clause, comma",6.111722283339445e-05
+qwen2.5-7b,NB,"new clause, no comma",0.31536486982031536
+qwen2.5-7b,NB,other intransitive,0.11960640508495295
+qwen2.5-7b,NB,ambiguous,0.04748808214154749
+qwen2.5-7b,NC,transitive,0.678340056227845
+qwen2.5-7b,NC,"new clause, comma",0.079330155237746
+qwen2.5-7b,NC,"new clause, no comma",0.009656521207676324
+qwen2.5-7b,NC,other intransitive,0.17491749174917492
+qwen2.5-7b,NC,ambiguous,0.057755775577557754
+qwen2.5-7b,TB,transitive,0.6721060994988388
+qwen2.5-7b,TB,"new clause, comma",6.111722283339445e-05
+qwen2.5-7b,TB,"new clause, no comma",0.15260970541498595
+qwen2.5-7b,TB,other intransitive,0.125657010145459
+qwen2.5-7b,TB,ambiguous,0.0495660677178829
+qwen3-32b,CUE,transitive,0.6513873609583181
+qwen3-32b,CUE,"new clause, comma",0.15279305708348612
+qwen3-32b,CUE,"new clause, no comma",0.0070284806258403614
+qwen3-32b,CUE,other intransitive,0.14937049260481602
+qwen3-32b,CUE,ambiguous,0.03942060872753942
+qwen3-32b,GP,transitive,0.596076274294096
+qwen3-32b,GP,"new clause, comma",0.0009778755653343113
+qwen3-32b,GP,"new clause, no comma",0.20645397873120647
+qwen3-32b,GP,other intransitive,0.15780466935582446
+qwen3-32b,GP,ambiguous,0.038687202053538684
+qwen3-32b,NB,transitive,0.6082386016379415
+qwen3-32b,NB,"new clause, comma",0.0006722894511673389
+qwen3-32b,NB,"new clause, no comma",0.23316220510939983
+qwen3-32b,NB,other intransitive,0.12205109399828871
+qwen3-32b,NB,ambiguous,0.03587580980320254
+qwen3-32b,NC,transitive,0.68671311575602
+qwen3-32b,NC,"new clause, comma",0.112333455567779
+qwen3-32b,NC,"new clause, no comma",0.00605060506050605
+qwen3-32b,NC,other intransitive,0.15615450433932282
+qwen3-32b,NC,ambiguous,0.03874831927637208
+qwen3-32b,TB,transitive,0.751619606405085
+qwen3-32b,TB,"new clause, comma",0.0004889377826671556
+qwen3-32b,TB,"new clause, no comma",0.08165260970541499
+qwen3-32b,TB,other intransitive,0.12932404351546264
+qwen3-32b,TB,ambiguous,0.03691480259137025
+qwen3-8b-base,CUE,transitive,0.6958806991810292
+qwen3-8b-base,CUE,"new clause, comma",0.09699303263659699
+qwen3-8b-base,CUE,"new clause, no comma",0.008984231756508984
+qwen3-8b-base,CUE,other intransitive,0.14882043759931549
+qwen3-8b-base,CUE,ambiguous,0.04932159882654932
+qwen3-8b-base,GP,transitive,0.5645397873120646
+qwen3-8b-base,GP,"new clause, comma",6.111722283339445e-05
+qwen3-8b-base,GP,"new clause, no comma",0.24416330521941082
+qwen3-8b-base,GP,other intransitive,0.14729250702848062
+qwen3-8b-base,GP,ambiguous,0.04394328321721061
+qwen3-8b-base,NB,transitive,0.5246913580246914
+qwen3-8b-base,NB,"new clause, comma",0.0
+qwen3-8b-base,NB,"new clause, no comma",0.3148148148148148
+qwen3-8b-base,NB,other intransitive,0.11600048893778267
+qwen3-8b-base,NB,ambiguous,0.04449333822271116
+qwen3-8b-base,NC,transitive,0.700342256447867
+qwen3-8b-base,NC,"new clause, comma",0.08159149248258159
+qwen3-8b-base,NC,"new clause, no comma",0.010206576213176874
+qwen3-8b-base,NC,other intransitive,0.15914924825815915
+qwen3-8b-base,NC,ambiguous,0.048710426598215374
+qwen3-8b-base,TB,transitive,0.7064539787312064
+qwen3-8b-base,TB,"new clause, comma",0.0
+qwen3-8b-base,TB,"new clause, no comma",0.1342134213421342
+qwen3-8b-base,TB,other intransitive,0.11496149614961496
+qwen3-8b-base,TB,ambiguous,0.04437110377704437
