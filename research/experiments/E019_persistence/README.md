@@ -36,3 +36,19 @@ Mixed patterns across models are reported model by model.
 
 ## After run
 Coverage, failures and all numbers are added below, whatever they are.
+
+---
+
+## E019b: both contributions on the same readout at distance k (frozen 2026-12-04, before any E019b run)
+
+**Why:** in E019, the residue (R, on L) and the adaptation (D, an error slope on S) are different readouts, and D is noisy (wide intervals in the first five models). E013 showed that on S the noun-phrase states raise the residue and the main-clause states lower it (9/9 each). E019b measures both contributions on S at each distance with E013's patching, so their persistence is compared on one readout.
+
+**Design:** `run_patch.py`. Models: Llama-3.1-8B-Instruct and Mistral-7B (fp32), all 93 discovery families, k ∈ {0, 2, 8} intervening sentences (filler set 1 of `make_spec.py`). E013's recipient/donor pairs (GP←CUE, NB←NC) and cells none / NP / MC / both, where the target reads counterfactual keys and values at the span and original ones elsewhere (including the fillers), plus a cell `all` (run A everywhere: the total effect of replacing the NP states, including what later positions relay). For k = 0 the cells reproduce E013 (checked on one family before the run).
+
+**Measures:** on S and L, d_NP(k) = A_NP(k) − A_none(k), d_MC(k) = A_MC(k) − A_none(k), d_all(k) = A_all(k) − A_none(k), with A_cell(k) = (GP|cell − NB|cell) − (CUE − NC) at distance k. Persistence: ret_NP = d_NP(8)/d_NP(0), ret_MC = d_MC(8)/d_MC(0) on S, and their difference; two-way bootstrap over prime and target families (1,000 draws, seed 0).
+
+**Competing outcomes (frozen):**
+1. The adaptation contribution (MC) persists longer than the residue contribution (NP) on S: ret_MC − ret_NP > 0 with interval above 0 in both models.
+2. The residue contribution persists longer: interval below 0 in both models.
+3. No difference: interval includes 0 in at least one model; reported with both retained fractions.
+Secondary: if d_NP shrinks with k while d_all does not, the noun phrase's influence is increasingly relayed by later positions rather than read directly.
