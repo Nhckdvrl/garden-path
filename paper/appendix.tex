@@ -24,7 +24,7 @@ Model & Size & Type & Disc. & Held-out & \cond{nom} & \cond{pass} & Christianson
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The 24 models and the experiments they enter. Disc.: discovery set (\S\ref{sec:residue}, \S\ref{sec:twoforces}). Held-out: 48 held-out families. \cond{nom}: case disambiguation. \cond{pass}: passive primes. Christianson: items of \citet{christianson2001}, used for the prospective test of \S\ref{sec:twoforces} and for comprehension questions (\S\ref{sec:transfer}). Sampled: sampled completions. Patching: \S\ref{sec:mechanism}. Context: Appendix~\ref{app:e014}.}
+\caption{The 24 models and the experiments they enter. Disc.: discovery set (\S\ref{sec:residue}, \S\ref{sec:twoforces}). Held-out: 48 held-out families. \cond{nom}: pronoun baseline. \cond{pass}: passive primes. Christianson: items of \citet{christianson2001}, used for the prospective test of \S\ref{sec:twoforces} and for comprehension questions (\S\ref{sec:transfer}). Sampled: sampled completions. Patching: \S\ref{sec:mechanism}. Context: Appendix~\ref{app:e014}.}
 \label{tab:models}
 \end{table*}
 
@@ -55,12 +55,14 @@ y \sim{}& v \times c + (1 + v \times c \mid p) \\
 &+ (1 + v \times c \mid t) + (1 \mid p{:}t),
 \end{align*}
 where $v$ is the verb, $c$ the comma, $p$ the prime family and $t$ the target family, with both factors coded $\pm 0.5$, so that the interaction coefficient is the difference between the comma effects after optionally transitive and intransitive verbs.
-The last term absorbs the baseline of each prime--target pair.
+The last term absorbs the baseline of each prime-target pair.
 Fits use lme4 \citep{bates2015} with REML and the bobyqa optimizer, and tests use Satterthwaite degrees of freedom \citep{kuznetsova2017}.
 Nine of the 90 fits behind Figure~\ref{fig:phenomenon} and the residue on $S$ are singular, seven of them on the 48 held-out families.
+With a covariate for how much the family's missing comma alone changes later comma placement, the between-family error effect on $S$ is reliably negative in 19 of 22 models.
+On $S$ the residue is positive in 15 of 22 models on the discovery set, reliably positive in four and reliably negative in four.
 Across models, the residue on $S$ is 0.05 nats (95\% interval $-0.12$ to 0.21) on the discovery set, $-0.02$ ($-0.18$ to 0.14) on the held-out set and 0.18 ($-0.06$ to 0.42) on the items of \citet{christianson2001}, against 0.71, 0.38 and 1.06 nats on $L$.
 
-Because every prime--target pair occurs in all four cells, the interaction can also be estimated from the pair-level interaction scores with crossed random intercepts for prime and target families.
+Because every prime-target pair occurs in all four cells, the interaction can also be estimated from the pair-level interaction scores with crossed random intercepts for prime and target families.
 Across the 90 fits the two estimates differ by at most 0.002 nats, the standard errors by at most 6\%, and no significance decision differs.
 We use this reduced model for the control conditions, for the analyses with properties of the prime family as predictors (object expectation, garden-path strength, and the family's adaptation to the missing comma, all standardized), for the within-family manipulation, where the variant's garden-path strength is centred within its family and has by-family random slopes, and for estimates across models, which add random intercepts for model and for prime and target families within each model.
 Models are not a random sample of language models, so we read the estimate across models as the typical model of our panel and always report how many models show the effect.
@@ -90,11 +92,12 @@ Model & Discovery & Held-out & Christianson\\
 \label{app:prereg}
 
 Each confirmatory experiment was preceded by a dated record of its design, predictions and analysis, committed to version control before any of its data were collected.
-Table~\ref{tab:prereg} lists every prediction and its outcome, evaluated with the analysis registered at the time, the same contrasts with intervals from resampling prime and target families, which agree with the mixed models of Appendix~\ref{app:stats} in every model on all three item sets.
+Table~\ref{tab:prereg} lists every prediction and its outcome, evaluated with the analysis registered at the time.
+For the earlier experiments this was the same contrasts with intervals from resampling prime and target families, which agree with the mixed models of Appendix~\ref{app:stats} in every model on all three item sets.
 Four experiments did not confirm what we expected, or confirmed it only in part.
 On the held-out families, the between-family relation between object expectation and the residue was measured on $S$ and was confirmed in only 7 of 17 models, whereas the error relation was confirmed in 11 of 17 and had the predicted sign in 16 of 17.
 Within the discovery set object expectation predicts the residue on both measures (\S\ref{sec:twoforces}), and the held-out result indicates that the relation is weaker on $S$ when the families come from sources that differ in verb class.
-For NP/S garden paths neither force appeared, which led to the scope statement of \S\ref{sec:twoforces}.
+For NP/S garden paths neither relation appeared (Appendix~\ref{app:other}).
 The context manipulation of Appendix~\ref{app:e014} failed its manipulation check.
 The implant (Appendix~\ref{app:implant}) reproduced at least half of the residue on $L$ in only three of nine models.
 
@@ -110,7 +113,7 @@ The effect of the error remained when only human-written continuations were used
 Experiment & Pre-specified prediction & Outcome\\
 \midrule
 Held-out families & (i) object expectation predicts the residue on $S$ (ii) error predicts it with the sign found in discovery (iii) sign of the net residue & (i) 7/17 \emph{(not confirmed)} (ii) 11/17, same sign in 16/17 (sign test $p=.0001$) (iii) 5/9\\
-Within-family error & more surprising disambiguation lowers the residue in the models with a discovery error effect & confirmed in 3/3, and null in the 2 models predicted null\\
+Within-family error & more surprising disambiguation lowers the residue in the models with a discovery error effect & confirmed in 3/3, and null in the 2 models predicted null. Two more planned models of the predicted group, scored but analysed later, also confirm (5/5)\\
 NP/S & the two forces generalize to NP/S garden paths & \emph{not confirmed} (1/5 and 0/4)\\
 MV/RR & error and commitment relations in main-verb/reduced-relative garden paths & (i) error 6/9 (ii) commitment 0/8\\
 Case (\cond{nom}) & (i) object expectation predicts the residue without punctuation (ii) error relation negative (iii) comma part of the predictor vanishes & (i) 22/22 (ii) 20/22 (iii) \emph{not confirmed} (reinterpreted as part of object expectation)\\
@@ -136,7 +139,7 @@ For a prime with noun-phrase tokens $N$ and main-clause tokens $M$, we run the p
 The original run keeps all states.
 The counterfactual run overwrites, at the output of every layer, the residual-stream vectors at $N$ with the vectors of the same tokens from the donor prime, and recomputes all positions after $N$ with these vectors in place.
 Since the models use rotary position embeddings, the residual stream carries no absolute position, and the one-token offset introduced by the donor's comma does not need correction.
-The target is then scored against a key--value cache that takes the counterfactual run's keys and values at the positions of the chosen span and the original run's elsewhere.
+The target is then scored against a key-value cache that takes the counterfactual run's keys and values at the positions of the chosen span and the original run's elsewhere.
 The prediction of the target's first token comes from the run that supplies the prime's last token.
 Table~\ref{tab:patching} gives all estimates with intervals.
 In the depth analysis the overwrite starts at layer $\lfloor fL \rfloor$ for $f \in \{0.25, 0.5, 0.75\}$, so that the noun phrase's keys and values below that layer keep the object analysis.
@@ -168,13 +171,15 @@ For each discovery family, Qwen3-32B proposed ten past-tense verbs that can take
 Candidates with a probability of yes above 0.5 for both were kept, which removes strictly intransitive proposals.
 The object expectation of each candidate was measured in two pilot models (Mistral-7B, Llama-3.1-8B-Instruct), and each family received the original verb and the kept candidates with the highest and the lowest expectation, among candidates that produce a garden path with the original continuation (an error above 0.5 nats in both pilot models) and only if the two differed by at least 1 nat.
 61 of 79 families met these criteria.
-The continuations are those of the earlier within-family error experiment (three to nine per family).
+The continuations are those of the earlier within-family error experiment, which kept the 79 families with at least three acceptable continuations (the original and generated continuations rated at least 3 for naturalness, three to nine per family).
 Before any priming data were collected, three checks were run in the pilot models: the high and the low verb differ by a median of 3.5 and 3.6 nats, the error varies within a verb with a median standard deviation of 1.4 and 1.6 nats, and the within-family correlation of commitment and error is $+0.17$ and $+0.19$.
 The pilot models were used only on these probe values.
 
 For each family, verb $v$, continuation $k$ and target, the residue is $a = \cond{gp}_{v,k} - \cond{cue}_{v,k} - \cond{nb}_k + \cond{nc}_k$.
 Commitment $c$ and error $e$ come from each model's own probabilities, centred within family and divided by their pooled within-family standard deviation.
 We fit $a \sim c + e + (1 + c + e \mid \text{family}) + (1 \mid \text{target}) + (1 \mid \text{family}{:}k{:}\text{target})$, where the last term absorbs the intransitive baseline shared by the three verbs of a continuation.
+The pre-specified tests were the effect of $c$ on $L$, the effect of $e$ on $S$, and both in the same model, and the effects of $c$ on $S$ and $e$ on $L$ were exploratory.
+Because the verbs differ, commitment is manipulated together with verb identity, while the targets never contain the prime's verbs and the predictor is each model's own expectation.
 Table~\ref{tab:e018} gives the $t$ values.
 
 \begin{table}[t]
@@ -217,6 +222,7 @@ Retained fractions at $k = 8$ have intervals from a two-way bootstrap over prime
 E019RESULT
 The patching follow-up used Llama-3.1-8B-Instruct and Mistral-7B at $k \in \{0, 2, 8\}$ with the first order of sentences.
 The noun-phrase contribution on $S$ retains 0.77 (0.65, 0.89) and 0.63 (0.53, 0.73), and the main-clause contribution 0.66 (0.55, 0.77) and 0.59 (0.47, 0.70), with differences of $-0.10$ ($-0.25$, 0.04) and $-0.04$ ($-0.18$, 0.08).
+On $L$, the total effect of removing the noun phrase and recomputing everything after it shrinks with distance in step with its direct effect, so the intervening sentences do not take over relaying the abandoned analysis.
 
 \section{Context Manipulation}
 \label{app:e014}
@@ -256,8 +262,29 @@ Every context starts with a short label (\ex{Note:}, \ex{Mistake:}), so that the
 The measure is $M=\log P(A)-\log P(B)$ after the probe, and $R=M_{\text{CORR}}-M_{\text{CTRL}}$.
 In the re-encoding test, the residual-stream states of the overridden statement's tokens in CORR are replaced at every layer by those of the same tokens in PRE, where \ex{Mistake:} precedes the statement, and the same replacement in CTRL is subtracted.
 This leaves the pull largely intact (Table~\ref{tab:facts}), as the pre-specified prediction did not expect.
-The knockout analysis uses full sequences with a four-dimensional attention mask that blocks the listed query--key pairs in every layer and head.
-Retained fractions of the pull, for blocking the answer's access to the statement, the answer's access to the value token only, and all later positions' access to the statement, are 1.10, 0.94, 0.12 (Llama-3.2-3B); 1.64, 1.53, 0.21 (Llama-3.1-8B-Instruct); 1.34, 1.10, $-$0.06 (Mistral-7B); 2.08, 1.70, $-$0.03 (Qwen3-8B-Base); 1.12, 1.11, 0.16 (Gemma-2-9B); 0.16, $-$0.04, 1.13 (Qwen2.5-7B); 0.48, 0.66, $-$0.20 (Llama-3.1-70B); and $-$3.02, $-$3.39, 2.90 (Qwen2.5-32B, whose small pull of 0.56 nats reverses).
+The knockout analysis uses full sequences with a four-dimensional attention mask that blocks the listed query-key pairs in every layer and head.
+Table~\ref{tab:knockout} gives the retained fractions of the pull for each knockout.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Model & \makecell{answer,\\statement} & \makecell{answer,\\value} & \makecell{all,\\statement}\\
+\midrule
+Llama-3.2-3B & 1.10 & 0.94 & 0.12\\
+Llama-3.1-8B-Inst. & 1.64 & 1.53 & 0.21\\
+Mistral-7B & 1.34 & 1.10 & $-$0.06\\
+Qwen3-8B-Base & 2.08 & 1.70 & $-$0.03\\
+Gemma-2-9B & 1.12 & 1.11 & 0.16\\
+Qwen2.5-7B & 0.16 & $-$0.04 & 1.13\\
+Llama-3.1-70B & 0.48 & 0.66 & $-$0.20\\
+Qwen2.5-32B & $-$3.02 & $-$3.39 & 2.90\\
+\bottomrule
+\end{tabular}
+\caption{Attention knockout on overridden statements: pull retained when the answer cannot attend to the overridden statement or to its value token, or when no later position can attend to the statement. The pull of Qwen2.5-32B is small (0.56 nats), so its ratios are unstable. Qwen2.5-7B-Instruct, whose pull is negative, is not shown.}
+\label{tab:knockout}
+\end{table}
 
 \begin{table}[t]
 \centering\footnotesize
@@ -297,7 +324,7 @@ Comma-less new clauses follow comma-less primes of both verb types, so they refl
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_generation_col}
-\caption{Transitive continuations after garden-path primes (percentage points), models sorted by the raw contrast with comma primes of the human study (vermillion). Arrows: the same contrast without continuations that are themselves comma-less garden-path sentences (gray). Blue: the verb $\times$ comma interaction.}
+\caption{Transitive continuations after garden-path primes (percentage points), models sorted by the raw contrast with comma primes of the human study (vermillion). Squares: the same contrast without continuations that are themselves comma-less garden-path sentences (gray). Blue: the verb $\times$ comma interaction.}
 \label{fig:generation}
 \end{figure}
 

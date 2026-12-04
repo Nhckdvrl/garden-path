@@ -312,7 +312,7 @@ fig_phenomenon <- function() {
   # (b) the interaction for the garden path and its controls, estimate across models
   # real object prime (reference), garden-path residue with the comma baseline, with the case baseline (pronoun "they",
   # which cannot be an object), and the passive prime with the same local string (should be null)
-  pk <- c(pooled_E002_tb_L = "real\nobject", pooled_E002_gp_L = "garden\npath", pooled_E009_nom_L = "case\nbaseline",
+  pk <- c(pooled_E002_tb_L = "real\nobject", pooled_E002_gp_L = "garden\npath", pooled_E009_nom_L = "vs.\npronoun",
           pooled_E011_pass_L = "passive\nstring")
   b0 <- pooled[analysis %in% names(pk)][, lab := factor(pk[analysis], pk)]
   b0[, col := fcase(analysis %in% c("pooled_E002_gp_L", "pooled_E009_nom_L"), BLUE, analysis == "pooled_E002_tb_L", "grey20", default = GREY)]
@@ -324,7 +324,7 @@ fig_phenomenon <- function() {
     labs(x = NULL, y = "Verb × comma interaction (nats)", title = "(b) Against controls") +
     theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 6.8, lineheight = 0.85))
   # (c) replication: one point per model and item set
-  sets <- c(full_E002_gp_L = "discovery", full_E005_gp_L = "held-out", full_E003_gp_L = "human\nitems")
+  sets <- c(full_E002_gp_L = "discovery", full_E005_gp_L = "held-out", full_E003_gp_L = "Christianson\n(2001)")
   c0 <- lmm[analysis %in% names(sets)][, set := factor(sets[analysis], sets)]
   cnt <- c0[, .(n = .N, pos = sum(lo > 0), top = max(hi)), by = set]
   c <- ggplot(c0, aes(set, est)) + geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
@@ -333,7 +333,7 @@ fig_phenomenon <- function() {
     geom_text(data = cnt, aes(set, top + 0.12, label = sprintf("%d/%d", pos, n)), size = 2.5, family = FONT,
               colour = BLUE, fontface = "bold") +
     labs(x = NULL, y = "Interaction per model (nats)", title = "(c) Across models") +
-    theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 7))
+    theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 6.6, lineheight = 0.85))
   # (d) sampled continuations: where the probability mass moves
   g <- fread(file.path(TAB, "gen_distribution_interaction.csv"))
   cats <- c("transitive" = "obj.", "other intransitive" = "no\nobj.", "new clause, comma" = "new\ncl. ,",
@@ -377,13 +377,13 @@ fig_quadrant <- function() {
   }
   it <- dcast(lmm[analysis == "items_S"], model + family + type ~ term, value.var = c("est", "lo", "hi"))
   setnames(it, c("est_commit", "lo_commit", "hi_commit", "est_err", "lo_err", "hi_err"), c("est_c", "lo_c", "hi_c", "est_e", "lo_e", "hi_e"))
-  a <- quad(it, "(a) Observed across items, S", "Object expectation (per SD)", "Garden-path strength (per SD)")
+  a <- quad(it, "(a) Between families, S", "Commitment (per SD)", "Error (per SD)")
   e <- merge(fread(file.path(R, "E018_summary.csv")), META, by = "model")
   w <- dcast(e, model + family + type + measure ~ term, value.var = c("est", "lo", "hi"))
   setnames(w, c("est_commitment", "lo_commitment", "hi_commitment", "est_error", "lo_error", "hi_error"), c("est_c", "lo_c", "hi_c", "est_e", "lo_e", "hi_e"))
   lims <- list(x = range(c(0, w$lo_c, w$hi_c)), y = range(c(0, w$lo_e, w$hi_e)))
-  b <- quad(w[measure == "S"], "(b) Manipulated, S", "Commitment (per SD)", "Error (per SD)", lims)
-  c <- quad(w[measure == "L"], "(c) Manipulated, L", "Commitment (per SD)", "Error (per SD)", lims)
+  b <- quad(w[measure == "S"], "(b) Within families, S", "Commitment (per SD)", "Error (per SD)", lims)
+  c <- quad(w[measure == "L"], "(c) Within families, L", "Commitment (per SD)", "Error (per SD)", lims)
   a <- a + guides(shape = guide_legend(nrow = 1, override.aes = list(fill = "grey30", colour = "grey30")))
   p <- (a | (b + guides(shape = "none")) | (c + guides(shape = "none"))) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
   save(p, "fig_quadrant", 6.3, 2.55)
