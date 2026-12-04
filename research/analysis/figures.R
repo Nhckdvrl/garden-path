@@ -477,7 +477,7 @@ fig_persistence <- function() {
       geom_point(data = md, colour = col, size = 1.9) +
       annotate("text", x = 5.15, y = end$ret, label = sprintf("%.0f%%", 100 * end$ret), hjust = 0, size = 2.7,
                family = FONT, fontface = "bold", colour = col) +
-      scale_x_discrete(expand = expansion(add = c(0.3, 0.75))) + coord_cartesian(ylim = c(-0.1, 1.25)) +
+      scale_x_discrete(expand = expansion(add = c(0.3, 0.75))) + coord_cartesian(ylim = c(-0.1, 1.4)) +
       labs(x = "Intervening sentences", y = yl, title = title) + theme_paper(8.5) + theme(aspect.ratio = 1)
   }
   a <- curve("R", BLUE, "(a) Residue on L", "Retained (relative to adjacent)")

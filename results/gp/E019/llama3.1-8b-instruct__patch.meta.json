@@ -1,0 +1,1 @@
+{"tag": "llama3.1-8b-instruct", "model": "NousResearch/Meta-Llama-3.1-8B-Instruct", "dtype": "float32", "distances": [0, 2, 8], "filler_set": 1, "seconds": 16415.322629213333, "np_len_mismatch": 0}

@@ -52,6 +52,8 @@ def stats(A, pi, ti, z):
 rows, sets_rows = [], []
 for f in sorted(glob.glob(str(ROOT / "results/gp/E019/*.scores.csv.gz"))):
     t = Path(f).name[: -len(".scores.csv.gz")]
+    if "__" in t:                                                   # E019b patching outputs (run_patch.py)
+        continue
     df = pd.read_csv(f); df["S"] = -df.lpD
     p = pd.read_csv(ROOT / f"results/gp/E002/{t}.probes.csv").pivot_table(index="family", columns="probe", values="lp")
     P, T, A = arrays(df, [1, 2, 3])

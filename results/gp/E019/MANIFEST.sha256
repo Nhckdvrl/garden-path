@@ -1,0 +1,11 @@
+282083c557433a660c7b57ab42d4279d727802862be660a28546892bcd700534  gemma2-9b.scores.csv.gz
+1a4ebca993fcb4fd4de9fddcb5a30f184122c65414e75085fbdbca3419d75d15  llama3.1-8b-instruct.scores.csv.gz
+81d0b6c6169a09746e1370dba872ac85220aa53f937f20b761e68496188f04ef  llama3.1-8b-instruct__patch.scores.csv.gz
+d03cbc3a22f3ffbe2d3a5b4c1fba71126588e0a32ee97e08ed656d7514b2d0b6  llama3.2-3b.scores.csv.gz
+1415f25dc4b34bf09c3d9079d4b8d88ed1dab0a1c0a4c2c59accb6adfb3d4ee4  mistral-7b.scores.csv.gz
+67cd3a5710721f3d903799993ee27a70ef7f88ee885fc716c2bb40e4f744445b  mistral-7b__patch.scores.csv.gz
+53a3b5b010a7287b6f719e83a3085fb8da1c1d15fda1af1e843c9470d467c951  pythia-1.4b.scores.csv.gz
+ebfd5d5c602c9ff11ec4903ea2880053304e6e04f0649a279904695c7c424dc4  pythia-2.8b.scores.csv.gz
+48f1cce78db2d0f5b233157b19d8bfdc1db1ee5d7578f860d6112e029b7d2858  qwen2.5-32b.scores.csv.gz
+f1b24a3e579dd64eadf998946c6bedd4a24601d3ec1b4e3d04b545cde67652bb  qwen2.5-7b.scores.csv.gz
+07cad923816b51d5d4549d4d21731f1e79a845e87b30c2c7359ad593a88e787f  qwen3-8b-base.scores.csv.gz

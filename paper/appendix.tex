@@ -123,7 +123,7 @@ Sampled text & (i) residue positive (ii) raw \cond{gp}$-$\cond{cue} contrast pos
 Patching & (i) NP retains $\le 50\%$ and less than MC on $L$ (ii) MC changes $S$ more than NP & (i) 7/9 (ii) 8/9\\
 Commitment and error within families & (i) commitment raises the residue on $L$ (ii) error lowers it on $S$ (iii) both in the same model & (i) 5/8 (ii) 8/8 (iii) 5/8\\
 Implant & (i) residue on $L$ (ii) at least half of the full residue (iii) residue on $S$ raised & (i) 8/9 (ii) \emph{3/9} (iii) 9/9\\
-Persistence & four competing outcomes for the residue on $L$ and the error effect on $S$ after 8 sentences & E019OUTCOME\\
+Persistence & four competing outcomes for the residue on $L$ and the error effect on $S$ after 8 sentences & \emph{none in the majority}: both $<0.8$ 3/9, both $\ge 0.8$ 2/9, difference includes zero 9/9 (reported by model)\\
 Persistence, patching & NP and MC contributions on $S$ differ in retained fraction & \emph{no difference} in 2/2 (competing outcome 3)\\
 Context & manipulation check on object expectation at the verb & \emph{not met} (0/11)\\
 \bottomrule
@@ -219,7 +219,32 @@ The intervening sentences come from a pool of 32 copular sentences without a tra
 Each family received three random orders of the pool, nested over $k$, and the same sentences follow all four primes of a family.
 The residue at distance $k$ is the verb $\times$ comma interaction on $L$, and the error effect is the slope of the family-level residue on $S$ on the prime's standardized error.
 Retained fractions at $k = 8$ have intervals from a two-way bootstrap over prime and target families.
-E019RESULT
+Table~\ref{tab:e019} gives the results.
+The residue is reliably positive after eight sentences in all nine models and the error effect reliably negative in five.
+None of the four competing outcomes holds in a majority of models, so the result is reported model by model.
+The difference between the two retained fractions includes zero in every model, both fractions fall below 0.8 in three models and stay at or above 0.8 in two, and the error-effect intervals are wide.
+The three orders of the sentences give the same pattern in seven of nine models, and the two exceptions lie at the 0.8 threshold.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Model & Residue & Error effect & Difference\\
+\midrule
+Pythia-1.4B & 0.83 (0.71, 1.00) & 0.45 ($-0.97$, 0.93) & 0.38 ($-0.16$, 1.88)\\
+Pythia-2.8B & 0.77 (0.63, 0.97) & 0.50 (0.01, 0.83) & 0.27 ($-0.09$, 0.82)\\
+Llama-3.2-3B & 0.80 (0.68, 0.94) & 0.65 (0.29, 1.01) & 0.15 ($-0.22$, 0.53)\\
+Mistral-7B & 0.66 (0.53, 0.78) & 0.49 ($-0.73$, 1.10) & 0.16 ($-0.48$, 1.38)\\
+Qwen2.5-7B & 1.14 (0.99, 1.32) & 0.69 ($-0.52$, 1.49) & 0.46 ($-0.37$, 1.58)\\
+Llama-3.1-8B-Instruct & 0.72 (0.61, 0.84) & 1.02 (0.61, 1.79) & $-0.30$ ($-1.12$, 0.14)\\
+Qwen3-8B-Base & 0.43 (0.32, 0.57) & $-0.04$ ($-1.08$, 0.70) & 0.46 ($-0.25$, 1.55)\\
+Gemma-2-9B & 0.97 (0.77, 1.20) & 0.93 (0.20, 2.32) & 0.04 ($-1.32$, 0.81)\\
+Qwen2.5-32B & 1.14 (0.95, 1.44) & 1.33 (0.75, 2.28) & $-0.19$ ($-1.15$, 0.41)\\
+\bottomrule
+\end{tabular}
+\caption{Fraction of each influence retained after eight intervening sentences, relative to adjacent prime and target, and the difference between the two (95\% bootstrap intervals).}
+\label{tab:e019}
+\end{table*}
 The patching follow-up used Llama-3.1-8B-Instruct and Mistral-7B at $k \in \{0, 2, 8\}$ with the first order of sentences.
 The noun-phrase contribution on $S$ retains 0.77 (0.65, 0.89) and 0.63 (0.53, 0.73), and the main-clause contribution 0.66 (0.55, 0.77) and 0.59 (0.47, 0.70), with differences of $-0.10$ ($-0.25$, 0.04) and $-0.04$ ($-0.18$, 0.08).
 On $L$, the total effect of removing the noun phrase and recomputing everything after it shrinks with distance in step with its direct effect, so the intervening sentences do not take over relaying the abandoned analysis.
