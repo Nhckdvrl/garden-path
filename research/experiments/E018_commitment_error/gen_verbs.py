@@ -3,7 +3,7 @@ past-tense verbs that can take the family's noun phrase as a direct object and c
 by the family's subject, so that "While <subject> <verb> <np> <rest>." is an NP/Z garden path like the original.
 Output: candidates_v1.jsonl (family_id, original verb, candidate list). Selection by measured object expectation is
 done in select_verbs.py; nothing here looks at priming outcomes.
-Usage (vllm env): python gen_verbs.py [model]
+Usage (gp-score env): python gen_verbs.py [model]
 """
 import json
 import re
@@ -28,11 +28,14 @@ Answer with a JSON list of 10 strings and nothing else."""
 
 
 def main():
-    from vllm import LLM, SamplingParams
+    # transformers generate (greedy); vLLM's JIT sampling kernels do not build with the cluster's nvcc
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    name = sys.argv[1] if len(sys.argv) > 1 else "Qwen/Qwen3-32B"
     fams = [json.loads(l) for l in open(FAMS)]
-    llm = LLM(model=sys.argv[1] if len(sys.argv) > 1 else "Qwen/Qwen3-32B", dtype="bfloat16",
-              max_model_len=2048, gpu_memory_utilization=0.85)
-    tok = llm.get_tokenizer()
+    tok = AutoTokenizer.from_pretrained(name)
+    tok.padding_side = "left"
+    model = AutoModelForCausalLM.from_pretrained(name, dtype=torch.bfloat16, device_map="cuda")
     jobs = []
     for f in fams:
         subj, verb = f["subj_v"].rsplit(" ", 1)
@@ -40,10 +43,15 @@ def main():
         p = tok.apply_chat_template([{"role": "user", "content": msg}], tokenize=False, add_generation_prompt=True,
                                     enable_thinking=False)
         jobs.append((f, subj, verb, p))
-    outs = llm.generate([p for *_, p in jobs], SamplingParams(temperature=0, max_tokens=160))
+    texts = []
+    for b in range(0, len(jobs), 16):
+        enc = tok([p for *_, p in jobs[b:b + 16]], return_tensors="pt", padding=True).to("cuda")
+        with torch.no_grad():
+            out = model.generate(**enc, max_new_tokens=160, do_sample=False)
+        texts += tok.batch_decode(out[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
+        print(b, flush=True)
     with open(OUT, "w") as fo:
-        for (f, subj, verb, _), o in zip(jobs, outs):
-            txt = o.outputs[0].text
+        for (f, subj, verb, _), txt in zip(jobs, texts):
             m = re.search(r"\[.*?\]", txt, re.S)
             try:
                 cands = [w.strip().lower() for w in json.loads(m.group(0))] if m else []

@@ -5,6 +5,7 @@ commitment(v)  = lp(first word of NP | "While <subj> <v>") - lp("," | "While <su
 error(v, k)    = lp(w1 | "While <subj> <v>, <np>") - lp(w1 | "While <subj> <v> <np>")        (as E002/E006 CUE_dis - GP_dis)
 where w1 is the first word of continuation k (E006 variants, kept as in E006: original or naturalness >= 3, >= 3 per family).
 
+Candidates come from judged_v1.jsonl (optionally transitive with this subject and noun phrase, judge_verbs.py).
 Selection (fixed before any priming data): per family, the original verb plus the candidates with the highest and the
 lowest mean commitment over the pilot models, among candidates that are garden paths with the original continuation
 (error > 0.5 nats in every pilot model). Families without two such candidates whose commitment differs by >= 1 nat are
@@ -38,7 +39,11 @@ def continuations():
 
 
 def main():
-    cands = {json.loads(l)["family_id"]: json.loads(l) for l in open(HERE / "candidates_v1.jsonl")}
+    cands = {}
+    for l in open(HERE / "judged_v1.jsonl"):   # only candidates judged optionally transitive (judge_verbs.py)
+        r = json.loads(l)
+        r["candidates"] = [j["verb"] for j in r["judged"] if j["keep"]]
+        cands[r["family_id"]] = r
     conts = continuations()
     fams = [f for f in cands if f in conts]
     rows = []
@@ -97,8 +102,11 @@ def main():
 
     # manipulation checks on the selected verbs
     keep = {(s["family_id"], v) for s in sel for v in (s["original"], s["high"], s["low"])}
-    level = {(s["family_id"], s["high"]): "high", (s["family_id"], s["low"]): "low"}
-    level.update({(s["family_id"], s["original"]): "original" for s in sel})
+    level = {}
+    for s in sel:
+        level[(s["family_id"], s["original"])] = "original"
+        level[(s["family_id"], s["high"])] = "high"
+        level[(s["family_id"], s["low"])] = "low"
     x = d[[(f, v) in keep for f, v in zip(d.family_id, d.verb)]].copy()
     x["level"] = [level[(f, v)] for f, v in zip(x.family_id, x.verb)]
     print(f"\nselected families: {len(sel)} of {len(fams)}")
