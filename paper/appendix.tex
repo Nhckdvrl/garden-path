@@ -1,4 +1,7 @@
 \setlength{\emergencystretch}{3em}
+\renewcommand{\topfraction}{0.95}\renewcommand{\dbltopfraction}{0.95}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.05}\renewcommand{\floatpagefraction}{0.75}\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{4}\setcounter{dbltopnumber}{4}\setcounter{bottomnumber}{3}\setcounter{totalnumber}{8}
 \appendix
 
 \section{Models}
@@ -14,7 +17,7 @@ Priming scores were computed in bfloat16.
 Patching runs used float32 for models up to 8B parameters, where the cached and the full-sequence computations agree to $10^{-4}$ nats, and bfloat16 for Qwen2.5-32B and Llama-3.1-70B, which ran on two GPUs.
 Sampled completions were generated with vLLM \citep{kwon2023vllm} using temperature 1, top-$p$ 1, at most 24 new tokens and a stop at the first line break.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\textwidth}
@@ -76,7 +79,7 @@ Table~\ref{tab:residue} gives the residue of every model on the three item sets,
 
 
 
-\begin{table}[t]
+\begin{table}[!htb]
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
 \begin{adjustbox}{max width=\columnwidth}
@@ -108,7 +111,7 @@ The within-family manipulation of the error used continuations generated to foll
 The 79 families analysed had between three and nine continuations whose disambiguating words differed in surprisal.
 The effect of the error remained when only generated continuations were used, when a naturalness score or an indicator for continuations beginning with an auxiliary was added as a covariate, and when only continuations beginning with a lexical verb were kept ($t$ between $-2.8$ and $-6.2$ in the three models analysed first).
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{p{2.6cm}p{6.6cm}p{5.6cm}}
@@ -163,7 +166,7 @@ In the middle half of the layers the projection of the noun-phrase states on thi
 The residue retained is 0.50 to 0.92 with the role direction and 0.42 to 0.83 with random directions, and the role direction retains less in Llama-3.2-3B, Llama-3.1-8B-Instruct and Qwen2.5-32B.
 A direction fit on object primes against subject primes with a comma retains 0.31 to 0.74, less than random directions in all seven models, but it also separates primes with and without a comma.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccccc}
@@ -197,7 +200,7 @@ The pre-specified tests were the effect of $c$ on $L$, the effect of $e$ on $S$,
 Because the verbs differ, commitment is manipulated together with verb identity, while the targets never contain the prime's verbs and the predictor is each model's own expectation.
 Table~\ref{tab:e018} gives the $t$ values.
 
-\begin{table}[t]
+\begin{table}[!htb]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccc}
@@ -257,7 +260,7 @@ None of the four competing outcomes holds in a majority of models, so the result
 The difference between the two retained fractions includes zero in every model, both fractions fall below 0.8 in three models and stay at or above 0.8 in two, and the error-effect intervals are wide.
 The three orders of the sentences give the same pattern in seven of nine models, and the two exceptions lie at the 0.8 threshold.
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering\small
 \begin{tabular}{lrrr}
 \toprule
@@ -293,7 +296,7 @@ Table~\ref{tab:decomp} gives the change of each term from $k=0$ to $k=8$.
 In Llama-3.1-8B-Instruct the rise of the net effect comes from the two contributions, whose interaction does not change.
 In Mistral-7B the effect that remains with both sites replaced also rises, so positions outside the noun phrase and the main clause, such as the intervening sentences, add to the rise.
 
-\begin{table}[h]
+\begin{table}[!htb]
 \centering\footnotesize
 \setlength{\tabcolsep}{2pt}
 \begin{tabular}{lrr}
@@ -326,7 +329,7 @@ The contexts did change the garden path itself: the surprisal of the disambiguat
 This analysis was added after the first two models had been scored.
 Under it, the residue on $S$ is larger after goal contexts in 10 of 11 models, which runs against an account in which the prime acts only through its disambiguation error, since that error also grows.
 
-\begin{table}[t]
+\begin{table}[!htb]
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \begin{adjustbox}{max width=\columnwidth}
@@ -345,7 +348,7 @@ Model & $\Delta$exp. & fam. & $\Delta$GP & $\Delta L$ & $\Delta S$\\
 \section{Overridden Statements}
 \label{app:facts}
 
-\begin{figure}[h]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_facts}
 \caption{Overridden statements. (a) Pull toward the overridden value relative to a matched mention (95\% intervals). (b) Pull retained when attention to the overridden statement is blocked for the answer only (horizontal) or for all later tokens (vertical). Blue band: the answer reads the statement directly. Gray band: later tokens relay it.}
@@ -361,7 +364,7 @@ This leaves the pull largely intact (Table~\ref{tab:facts}), as the pre-specifie
 The knockout analysis uses full sequences with a four-dimensional attention mask that blocks the listed query-key pairs in every layer and head.
 Table~\ref{tab:knockout} gives the retained fractions of the pull for each knockout.
 
-\begin{table}[t]
+\begin{table}[!htb]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lccc}
@@ -382,7 +385,7 @@ Qwen2.5-32B & $-$3.02 & $-$3.39 & 2.90\\
 \label{tab:knockout}
 \end{table}
 
-\begin{table}[t]
+\begin{table}[!htb]
 \centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\columnwidth}
@@ -418,7 +421,7 @@ The human study compared transitive completions after \cond{gp} and \cond{cue} p
 Figure~\ref{fig:generation} shows this raw contrast in the 12 models with sampled continuations, the same contrast after removing continuations that are themselves comma-less garden-path sentences, and the verb $\times$ comma interaction.
 Comma-less new clauses follow comma-less primes of both verb types, so they reflect the prime's punctuation, and the interaction removes them together with the comma itself.
 
-\begin{figure}[t]
+\begin{figure}[!htb]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_generation_col}
 \caption{Transitive continuations after garden-path primes (percentage points), models sorted by the raw contrast with comma primes of the human study (vermillion). Squares: the same contrast without continuations that are themselves comma-less garden-path sentences (gray). Blue: the verb $\times$ comma interaction.}
