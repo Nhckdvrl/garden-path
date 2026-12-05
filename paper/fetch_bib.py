@@ -15,6 +15,7 @@ SRC = {
     "cheng2026drag": ("arxiv", "2602.04288", "Contextual Drag: How Errors in the Context Affect LLM Reasoning"),
     "zhou2026belief": ("acl", "2026.emnlp-main.1805", "Syntactic Belief Update as the Driver of Garden Path Processing Difficulty"),
     "zhou2026verbbias": ("acl", "2026.emnlp-main.989", "Causal Interventions on Continuous Variables: A Case Study on Verb Bias in Steering Vectors"),
+    "staub2007": ("doi", "10.1016/j.jml.2006.09.001", "The return of the repressed: Abandoned parses facilitate syntactic reanalysis"),
     "slevc2013": ("doi", "10.1037/a0029525", "To err is human; To structurally prime from errors is also human"),
     "mcgrath2023hydra": ("arxiv", "2307.15771", "The Hydra Effect: Emergent Self-repair in Language Model Computations"),
     "hanna2023greater": ("arxiv", "2305.00586", "How does GPT-2 compute greater-than"),
@@ -133,6 +134,7 @@ def protect_title(bib):
 
 
 def clean(bib):
+    bib = bib.replace("☆", "")
     """Crossref returns HTML entities and long month names that BibTeX/LaTeX do not accept."""
     bib = bib.replace("&amp;", "\\&").replace("&lt;", "<").replace("&gt;", ">")
     bib = re.sub(r"</?b>", "", bib)                      # JSS titles carry HTML bold tags

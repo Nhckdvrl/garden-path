@@ -65,16 +65,19 @@ for f in sorted(glob.glob(str(ROOT / "results/gp/E019/*.scores.csv.gz"))):
             for v in ("L", "S"):
                 for k in (0, 2, 8):
                     m = {c: np.nanmean(A[(c, k, v)][np.ix_(pi, ti)]) for c in
-                         ["GP|none", "NB|none", "GP|NP", "NB|NP", "GP|MC", "NB|MC", "CUE", "NC"]}
+                         ["GP|none", "NB|none", "GP|NP", "NB|NP", "GP|MC", "NB|MC", "GP|both", "NB|both", "CUE", "NC"]}
                     base = m["CUE"] - m["NC"]
                     An = m["GP|none"] - m["NB|none"] - base
                     r[f"{v}_k{k}"] = An
                     r[f"{v}_dNP_k{k}"] = m["GP|NP"] - m["NB|NP"] - base - An
                     r[f"{v}_dMC_k{k}"] = m["GP|MC"] - m["NB|MC"] - base - An
+                    r[f"{v}_dboth_k{k}"] = m["GP|both"] - m["NB|both"] - base - An
+                    r[f"{v}_I_k{k}"] = r[f"{v}_dboth_k{k}"] - r[f"{v}_dNP_k{k}"] - r[f"{v}_dMC_k{k}"]
                 r[f"{v}_change"] = r[f"{v}_k8"] - r[f"{v}_k0"]
                 r[f"{v}_dNP_change"] = r[f"{v}_dNP_k8"] - r[f"{v}_dNP_k0"]
                 r[f"{v}_dMC_change"] = r[f"{v}_dMC_k8"] - r[f"{v}_dMC_k0"]
                 r[f"{v}_sum_change"] = r[f"{v}_dNP_change"] + r[f"{v}_dMC_change"]
+                r[f"{v}_I_change"] = r[f"{v}_I_k8"] - r[f"{v}_I_k0"]
             return r
         rows += [{"exp": "E019b", "model": t, **x} for x in boot(A, P, T, patched)]
     else:

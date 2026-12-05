@@ -425,7 +425,7 @@ fig_mechanism <- function() {
     annotate("text", x = 3, y = med[cell == "MC", y] + 0.45, label = "residue\nalone", size = 2.4,
              family = FONT, fontface = "bold", colour = BLUE, lineheight = 0.85) +
     scale_colour_identity() + coord_cartesian(ylim = c(-1.6, 2.4)) +
-    labs(x = "States replaced", y = "Residue on S (nats)", title = "(a) Replacing states, S") +
+    labs(x = "States replaced", y = "Priming effect on S (nats)", title = "(a) Replacing states, S") +
     theme_paper(8.5) + theme(aspect.ratio = 1)
   # (b) S: contribution of each site, measured by removal (E013, open) and by implant (E020, filled), per model
   rm0 <- fread(file.path(TAB, "patching_2x2.csv"))[measure == "S" & stat %in% c("d_NP", "d_MC")]
@@ -463,31 +463,24 @@ fig_mechanism <- function() {
     theme_paper(8.5) + theme(aspect.ratio = 1)
   # (d) S: what sets each contribution. Between families (E021, 9 models): error and commitment of the prime family
   # as predictors of the noun-phrase and main-clause contributions measured by removal.
-  e <- fread(file.path(R, "E021_summary.csv"))[measure == "S" & contribution %in% c("rem_NP", "rem_MC")]
-  e[, key := paste(term, contribution)][, src := "between"]
-  w22 <- fread(file.path(R, "E022_summary.csv"))[outcome %in% c("S_cNP", "S_cMC")]
-  w22[, key := paste(c(commitment = "commit", error = "err")[term], c(S_cNP = "rem_NP", S_cMC = "rem_MC")[outcome])]
-  w22[, `:=`(contribution = c(S_cNP = "rem_NP", S_cMC = "rem_MC")[outcome], src = "within")]
-  e <- rbind(e[, .(model, key, contribution, est, lo, hi, src)], w22[, .(model, key, contribution, est, lo, hi, src)])
-  e <- e[key %in% c("commit rem_NP", "err rem_NP", "err rem_MC")]
-  e[, key := factor(key, c("commit rem_NP", "err rem_NP", "err rem_MC"), c("commit.\n→ NP", "error\n→ NP", "error\n→ MC"))]
-  e[, col := ifelse(contribution == "rem_NP", BLUE, VERM)]
-  e[, rel := (lo > 0 & est > 0) | (hi < 0 & est < 0)]
-  e[, x := as.integer(key) + ifelse(src == "between", -0.17, 0.22) + (rank(est) - (.N + 1) / 2) * ifelse(src == "between", 0.03, 0.04), by = .(key, src)]
-  cnt <- e[, .(n = sum(rel), N = .N, top = max(hi), bot = min(lo), col = col[1]), by = .(key, src)]
-  cnt <- cnt[, .(lab = paste0(n[src == "between"], "/", N[src == "between"], "  ", n[src == "within"], "/", N[src == "within"]),
-                 top = max(top), bot = min(bot), col = col[1]), by = key]
-  d <- ggplot(e, aes(x, est)) +
-    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_linerange(aes(ymin = lo, ymax = hi, colour = col), linewidth = 0.3, alpha = 0.5) +
-    geom_point(aes(colour = col, fill = ifelse(rel, col, "white"), shape = src), size = 1.25, stroke = 0.5) +
-    geom_text(data = cnt, aes(as.integer(key), ifelse(key == "error\n→ MC", bot - 0.09, top + 0.09), label = lab, colour = col),
-              size = 2.3, family = FONT, fontface = "bold") +
-    scale_shape_manual(values = c(between = 21, within = 23), guide = "none") +
-    scale_x_continuous(breaks = 1:3, labels = levels(e$key), limits = c(0.5, 3.5)) +
-    scale_colour_identity() + scale_fill_identity() +
-    labs(x = NULL, y = "Effect per SD (nats)", title = "(d) What sets each, S") +
-    theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 7, lineheight = 0.85), panel.grid.major.x = element_blank())
+  # (d) within-family manipulation (E022, four models): median effect of commitment and error (per SD) on the
+  # noun-phrase and main-clause contributions, on L and S, with the number of models whose interval excludes zero
+  w22 <- fread(file.path(R, "E022_summary.csv"))[outcome %in% c("L_cNP", "L_cMC", "S_cNP", "S_cMC")]
+  w22[, rel := lo > 0 | hi < 0]
+  g <- w22[, .(est = median(est), n = sum(rel), N = .N), by = .(outcome, term)]
+  g[, col := factor(c(L_cNP = "NP, L", L_cMC = "MC, L", S_cNP = "NP, S", S_cMC = "MC, S")[outcome], c("NP, L", "MC, L", "NP, S", "MC, S"))]
+  g[, row := factor(term, c("error", "commitment"))]
+  g[, lab := sprintf("%+.2f\n%d/%d", est, n, N)]
+  lim <- max(abs(g$est))
+  d <- ggplot(g, aes(col, row)) +
+    geom_tile(aes(fill = est), colour = "white", linewidth = 1) +
+    geom_text(aes(label = lab, colour = ifelse(abs(est) > 0.55 * lim, "white", "grey15")), size = 2.45, family = FONT,
+              fontface = "bold", lineheight = 0.85) +
+    scale_fill_gradient2(low = VERM, mid = "grey96", high = BLUE, midpoint = 0, limits = c(-lim, lim), guide = "none") +
+    scale_colour_identity() + scale_x_discrete(position = "top") +
+    labs(x = NULL, y = NULL, title = "(d) Within families") +
+    theme_paper(8.5) + theme(aspect.ratio = 1, panel.grid = element_blank(), axis.ticks = element_blank(),
+                             axis.text.x = element_text(size = 7), axis.text.y = element_text(size = 7.5))
   p <- (a | b | c | d)
   save(p, "fig_mechanism", 7.0, 2.15)
 }
@@ -505,7 +498,7 @@ fig_persistence <- function() {
     annotate("text", x = 5, y = max(e$est) * 1.02, label = "9/9 > 0 at 8", hjust = 1, vjust = 1, size = 2.5, family = FONT,
              fontface = "bold", colour = BLUE) +
     coord_cartesian(ylim = c(-0.4, 1.2)) +
-    labs(x = "Intervening sentences", y = "Residue on L (nats)", title = "(a) Production, L") +
+    labs(x = "Intervening sentences", y = "Priming effect on L (nats)", title = "(a) Production, L") +
     theme_paper(8.5) + theme(aspect.ratio = 1)
   # (b) net residue on S at each distance (E019): the abandoned analysis surfaces as the adaptation fades
   n <- fread(file.path(R, "E019_net.csv"))[exp == "E019" & grepl("^S_k[0-9]$", stat)]
@@ -521,7 +514,7 @@ fig_persistence <- function() {
     annotate("text", x = 1, y = 1.15, label = "net", hjust = 0, vjust = 1, size = 2.5, family = FONT, fontface = "bold",
              colour = "grey15") +
     coord_cartesian(ylim = c(-0.4, 1.2)) +
-    labs(x = "Intervening sentences", y = "Net residue on S (nats)", title = "(b) Comprehension, S") +
+    labs(x = "Intervening sentences", y = "Net effect on S (nats)", title = "(b) Comprehension, S") +
     theme_paper(8.5) + theme(aspect.ratio = 1)
   # (c) E019b: the two contributions and the net residue on S, two models
   q <- fread(file.path(R, "E019b_summary.csv"))[measure == "S" & grepl("^(d_NP|d_MC|A_none)_k", stat)]

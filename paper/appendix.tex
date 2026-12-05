@@ -25,7 +25,7 @@ Model & Size & Type & Disc. & Held-out & \cond{nom} & \cond{pass} & Christianson
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The 24 models and the experiments they enter. Disc.: discovery set (\S\ref{sec:residue}, \S\ref{sec:twoforces}). Held-out: 48 held-out families. \cond{nom}: pronoun baseline. \cond{pass}: passive primes. Christianson: items of \citet{christianson2001}, used for the prospective test of \S\ref{sec:twoforces} and for comprehension questions (\S\ref{sec:transfer}). Sampled: sampled completions. Patching: \S\ref{sec:mechanism}. Context: Appendix~\ref{app:e014}.}
+\caption{The 24 models and the experiments they enter. Disc.: discovery set (\S\ref{sec:residue}, \S\ref{sec:twoforces}). Held-out: 48 held-out families. \cond{nom}: pronoun baseline. \cond{pass}: passive primes. Christianson: items of \citet{christianson2001}, used for the prospective test of \S\ref{sec:twoforces} and for comprehension questions (Appendix~\ref{app:other}). Sampled: sampled completions. Patching: \S\ref{sec:mechanism}. Context: Appendix~\ref{app:e014}.}
 \label{tab:models}
 \end{table*}
 
@@ -176,6 +176,8 @@ Model & Residue & $\rho$, NP & $\rho$, MC & $\Delta S$, NP & $\Delta S$, MC\\
 
 \section{Commitment and Error within Families}
 \label{app:e018}
+
+On the items of \citet{christianson2001}, where the plausibility of the object changes only the main-clause continuation, the within-family relation between the error and the priming effect on $S$ is negative in all ten models that answer the comprehension controls correctly, reliably in three.
 
 For each discovery family, Qwen3-32B proposed ten past-tense verbs that can take the family's noun phrase as an object and can be used without one, and answered two yes/no questions about each (transitive use with this noun phrase, intransitive use with this subject).
 Candidates with a probability of yes above 0.5 for both were kept, which removes strictly intransitive proposals.
@@ -404,4 +406,4 @@ A second version of the rules also resolves coordination after the noun phrase.
 Continuations with a relative clause or an unresolved coordination after the noun phrase are coded as ambiguous and excluded (0.5\% to 9\% per model).
 On 1,066 sentences from our materials with known structure the rules are correct on 1,063.
 On 30 random continuations per class from Llama-3.2-3B, an independent annotation by Claude Sonnet, blind to the rule codes and given the definitions above, agrees with the rules on 58 of 60 ($\kappa = 0.93$): on all 30 transitive codes and 28 of 30 intransitive codes.
-The results of \S\ref{sec:residue} and \S\ref{sec:transfer} use the first version, and the second gives the same conclusions with the residue positive in 12 of 12 models.
+The results of \S\ref{sec:residue} and Appendix~\ref{app:transfer} use the first version, and the second gives the same conclusions with the residue positive in 12 of 12 models.
