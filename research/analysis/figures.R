@@ -464,24 +464,30 @@ fig_mechanism <- function() {
   # (d) S: what sets each contribution. Between families (E021, 9 models): error and commitment of the prime family
   # as predictors of the noun-phrase and main-clause contributions measured by removal.
   e <- fread(file.path(R, "E021_summary.csv"))[measure == "S" & contribution %in% c("rem_NP", "rem_MC")]
-  e[, key := paste(term, contribution)]
+  e[, key := paste(term, contribution)][, src := "between"]
+  w22 <- fread(file.path(R, "E022_summary.csv"))[outcome %in% c("S_cNP", "S_cMC")]
+  w22[, key := paste(c(commitment = "commit", error = "err")[term], c(S_cNP = "rem_NP", S_cMC = "rem_MC")[outcome])]
+  w22[, `:=`(contribution = c(S_cNP = "rem_NP", S_cMC = "rem_MC")[outcome], src = "within")]
+  e <- rbind(e[, .(model, key, contribution, est, lo, hi, src)], w22[, .(model, key, contribution, est, lo, hi, src)])
   e <- e[key %in% c("commit rem_NP", "err rem_NP", "err rem_MC")]
-  e[, key := factor(key, c("commit rem_NP", "err rem_NP", "err rem_MC"),
-                    c("commit.\n→ NP", "error\n→ NP", "error\n→ MC"))]
+  e[, key := factor(key, c("commit rem_NP", "err rem_NP", "err rem_MC"), c("commit.\n→ NP", "error\n→ NP", "error\n→ MC"))]
   e[, col := ifelse(contribution == "rem_NP", BLUE, VERM)]
   e[, rel := (lo > 0 & est > 0) | (hi < 0 & est < 0)]
-  cnt <- e[, .(n = sum(rel), N = .N, top = max(hi), bot = min(lo), col = col[1]), by = key]
-  d <- ggplot(e, aes(key, est)) +
+  e[, x := as.integer(key) + ifelse(src == "between", -0.17, 0.22) + (rank(est) - (.N + 1) / 2) * ifelse(src == "between", 0.03, 0.04), by = .(key, src)]
+  cnt <- e[, .(n = sum(rel), N = .N, top = max(hi), bot = min(lo), col = col[1]), by = .(key, src)]
+  cnt <- cnt[, .(lab = paste0(n[src == "between"], "/", N[src == "between"], "  ", n[src == "within"], "/", N[src == "within"]),
+                 top = max(top), bot = min(bot), col = col[1]), by = key]
+  d <- ggplot(e, aes(x, est)) +
     geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_linerange(aes(ymin = lo, ymax = hi, colour = col), linewidth = 0.35, alpha = 0.5,
-                   position = position_dodge2(width = 0.6)) +
-    geom_point(aes(colour = col, fill = ifelse(rel, col, "white"), group = model), shape = 21, size = 1.3, stroke = 0.5,
-               position = position_dodge2(width = 0.6)) +
-    geom_text(data = cnt, aes(key, ifelse(key == "error\n→ MC", bot - 0.08, top + 0.08), label = paste0(n, "/", N), colour = col),
-              size = 2.5, family = FONT, fontface = "bold") +
+    geom_linerange(aes(ymin = lo, ymax = hi, colour = col), linewidth = 0.3, alpha = 0.5) +
+    geom_point(aes(colour = col, fill = ifelse(rel, col, "white"), shape = src), size = 1.25, stroke = 0.5) +
+    geom_text(data = cnt, aes(as.integer(key), ifelse(key == "error\n→ MC", bot - 0.09, top + 0.09), label = lab, colour = col),
+              size = 2.3, family = FONT, fontface = "bold") +
+    scale_shape_manual(values = c(between = 21, within = 23), guide = "none") +
+    scale_x_continuous(breaks = 1:3, labels = levels(e$key), limits = c(0.5, 3.5)) +
     scale_colour_identity() + scale_fill_identity() +
     labs(x = NULL, y = "Effect per SD (nats)", title = "(d) What sets each, S") +
-    theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 7, lineheight = 0.85))
+    theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 7, lineheight = 0.85), panel.grid.major.x = element_blank())
   p <- (a | b | c | d)
   save(p, "fig_mechanism", 7.0, 2.15)
 }

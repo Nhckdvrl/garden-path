@@ -1,0 +1,7 @@
+629e22dad19e07005a61d07a98360c76d8b5444e1c305886c9333a333fff515d  llama3.1-8b-instruct__s0of2.scores.csv.gz
+ba82d8583e40094f5cc22039c7a1a236468428b584ee6254712604373851801a  llama3.1-8b-instruct__s1of2.scores.csv.gz
+791debf368dd8c83b3e921c7f4fa4f49075f2ad7781b0ab1ce49e4dcb5ce674b  llama3.2-3b.scores.csv.gz
+4aac079abe7ac931473cca4ba9706f1716317a3c625c03c455f1a9cd4a3cb1ee  mistral-7b__s0of2.scores.csv.gz
+d843d617853b258e45d3d5c26acc075f233d131c8bad9299f0bf4b8157467ac5  mistral-7b__s1of2.scores.csv.gz
+38f1c660031cf0edbe0a9b07e35d316238bfd3d4bd4ee43ef407af04880691cc  qwen2.5-7b__s0of2.scores.csv.gz
+38583f9ea894f64a05a461916cf9caa57ee2231235a46ff53eca069c89e3ce16  qwen2.5-7b__s1of2.scores.csv.gz

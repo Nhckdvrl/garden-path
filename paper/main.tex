@@ -230,6 +230,8 @@ Main clause removed & 1.13 & 9/9\\
 Noun phrase implanted & 1.12 & 9/9\\
 Main clause recomputed after it & $-$0.68 & 9/9\\
 Error on the main clause's share & $-$0.50 & 9/9\\
+\quad within families & $-$0.17 & 4/4\\
+Commitment on it, $L$, within & 0.24 & 4/4\\
 \multicolumn{3}{l}{\textit{After eight sentences (\S\ref{sec:persistence})}}\\
 Residue on $L$ & 0.56 & 9/9\\
 Net residue on $S$ & 0.28 & 8/9\\
@@ -273,7 +275,6 @@ Residual activation ties it to the commitment to the abandoned analysis, which w
 Error-driven learning ties it to the error at the disambiguation, the surprisal of the disambiguating word without the comma minus that with the comma.
 
 \paragraph{Between families.}
-The two properties are only weakly correlated across families (median $r=0.22$).
 With both as predictors, commitment raises the residue on $S$ and error lowers it, each reliably in 17 of 22 models (Figure~\ref{fig:quadrant}a).
 Commitment also raises the residue on $L$ (14 of 22 models).
 The error effect belongs to garden-path resolutions: on the comma version of the target, where the disambiguating word is expected, it is close to zero (Appendix~\ref{app:stats}).
@@ -318,11 +319,12 @@ Replacing both brings the residue back close to zero.
 The two do not simply add: the noun phrase contributes more when the main-clause states are replaced as well (Appendix~\ref{app:patching}), as expected if the main clause computes the adaptation from the noun phrase's states.
 On $L$, replacing the noun-phrase states takes away between 29\% and all of the residue, whereas replacing the main-clause states leaves most of it in place.
 
-\paragraph{The error becomes adaptation after the disambiguation.}
+\paragraph{What sets each influence.}
 If the main clause produces the adaptation, its contribution should follow the error at the disambiguation.
-Across the families of the discovery set, the larger the error, the more the main-clause states lower the residue on $S$, in all nine models (Figure~\ref{fig:mechanism}d, Appendix~\ref{app:link}).
-A larger error also marks an object analysis that was held more firmly when it failed, and the noun phrase's contribution grows with it in five models, whereas the commitment measured at the verb does not change the noun phrase's contribution.
-%E022WITHIN
+Across the families of the discovery set, the larger the error, the more the main-clause states lower the residue on $S$, in all nine models (Figure~\ref{fig:mechanism}d).
+Manipulated within families, the error changes the main clause's contribution by as much as it changes the net residue, in all four models tested (Appendix~\ref{app:link}).
+On $L$ the commitment set by the verb acts mostly through the main clause as well, and the noun phrase's contribution changes little with it.
+The noun phrase carries the abandoned analysis, and the positions after the disambiguation turn how firmly it was held and how sharply it failed into its later influences.
 
 \paragraph{Rebuilding the influences.}
 To test whether the noun-phrase states are sufficient, we reverse the replacement.
@@ -336,12 +338,11 @@ In Qwen2.5-32B and Llama-3.1-70B, removing the noun-phrase states eliminates nea
 \paragraph{What the states carry.}
 States of the same tokens computed under the object analysis in a different context leave the residue intact, whereas states from an intransitive prime remove it like the comma donor, so the effect lies in the analysis that the states encode (Appendix~\ref{app:patching}).
 Replacing the noun-phrase states only in the upper layers has no effect, so later text reads the abandoned analysis from the noun phrase's keys and values in the lower and middle layers.
-A linear probe trained without commas separates object from subject noun phrases after a comma with 96\% to 99\% accuracy, so the states encode the role apart from the punctuation.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_mechanism}
-\caption{How the reanalysis produces two opposing influences (nine models). (a) Residue on $S$ when the target reads original states or states recomputed after replacing the noun phrase of \cond{gp} with that of \cond{cue}, at the noun phrase (NP), the main clause (MC) or both. (b) Contribution of each site to the residue on $S$, removed from the garden path (open) or implanted into the comma prime (filled). (c) On $L$, the residue removed with the noun-phrase states against the residue produced by implanting them (nats, 95\% intervals, dashed: equality). (d) Effect of the prime family's commitment and error (per SD) on the noun-phrase and main-clause contributions on $S$ (filled: 95\% interval excludes zero).}
+\caption{How the reanalysis produces two opposing influences (nine models). (a) Residue on $S$ when the target reads original states or states recomputed after replacing the noun phrase of \cond{gp} with that of \cond{cue}, at the noun phrase (NP), the main clause (MC) or both. (b) Contribution of each site to the residue on $S$, removed from the garden path (open) or implanted into the comma prime (filled). (c) On $L$, the residue removed with the noun-phrase states against the residue produced by implanting them (nats, 95\% intervals, dashed: equality). (d) Effect of commitment and error (per SD) on the noun-phrase and main-clause contributions on $S$, between families (circles, nine models) and manipulated within families (diamonds, four models; filled: 95\% interval excludes zero).}
 \label{fig:mechanism}
 \end{figure*}
 
@@ -369,8 +370,7 @@ A lasting effect is often taken as a sign of learning in human priming, but here
 \section{Overridden Statements}
 \label{sec:facts}
 
-In a garden path the abandoned content was inferred by the model.
-As a contrast, we test content that the context states and then corrects, a case with a human counterpart in priming from repaired speech errors \citep{slevc2013}.
+In a garden path the abandoned content was inferred by the model, and as a contrast we test content that the context states and then corrects, a case with a human counterpart in priming from repaired speech errors \citep{slevc2013}.
 We built 196 items from ten frames (\ex{The meeting is on Thursday. Correction: The meeting is on Monday.}) and measured, after \ex{To confirm, the meeting is on}, how much more likely the overridden value is than the correct one, relative to a control that mentions the overridden value about another entity.
 The overridden value pulls later predictions toward itself in eight of nine models up to 70B (Figure~\ref{fig:facts}a).
 Attention knockout shows two routes (Figure~\ref{fig:facts}b, Appendix~\ref{app:facts}).
@@ -401,7 +401,6 @@ The states a reanalysis leaves behind have task-dependent consequences, and a si
 
 \paragraph{Interpretations that never reach the text.}
 A garden path shows that an interpretation the model formed itself, which never appears as a token, acts on later text as written content does \citep{cheng2026drag}.
-Reading an ambiguous prefix commits the states of the words read so far to one analysis, and a later word that overturns it leaves those states in place.
 The same may hold for other interpretations a model forms and revises as it reads, such as the referent of a pronoun or the sense of an ambiguous word, and the interventions used here apply to them directly.
 An appended correction leaves the corrected content as an input to later predictions, whether it was stated (\S\ref{sec:facts}) or inferred.
 
