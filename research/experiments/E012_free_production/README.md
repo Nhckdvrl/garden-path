@@ -70,3 +70,8 @@ Failure of P1/P2 would mean the log-prob residue does not reach actual productio
 | llama3.1-70b (TP=2) | .53 / .70 / .49 / .71 / .72 | −.176* | +.049* | .287 vs .021 |
 
 Totals over 12 models: **P1 11/12 (coding v1), 12/12 (v2)**; P2 4/12; P3 12/12. Qwen3-32B's A_gen is positive, but its CI touches 0 under the frozen coding (v1) and excludes 0 under v2. The style alignment grows with scale: after a GP prime, Qwen2.5-32B writes a comma-less garden-path sentence itself in 28% of completions and Llama-3.1-70B in 29%. The raw van Gompel contrast is most negative in the 70B model (−0.18), while A_gen stays positive (+0.05).
+
+## Coding audit, second sample (2026-12-05)
+- New random sample: 30 TRANS + 30 INTR (v2 codes) from Llama-3.2-3B primed generations (`human_audit_sheet.csv`, seed 20261205; blind version without the rule codes: `human_audit_sheet_blind.csv`).
+- Annotated blind by a Claude Sonnet subagent with written definitions of TRANS / INTR / AMBIG (prompt in `llm_audit_prompt.md`; labels in `llm_audit_sonnet.csv`). Not a human annotation; reported as such in the paper.
+- Agreement with the rule codes: 58/60, Cohen's κ = 0.93 (TRANS 30/30, INTR 28/30). Disagreements: id 32 (*began to notice …*, infinitival complement, counted as TRANS in the annotation instructions, INTR by the rules) and id 43 (*finished the bathroom project downloaded from …*, a participial modifier read as a finite verb by the rules, the same error type as in the first audit).
