@@ -47,7 +47,7 @@ The reanalysis also drives an opposing adaptation toward the resolved structure,
 Interventions on the models' cached states show how the two arise.
 States computed under the abandoned analysis remain causally effective, and the states computed after the disambiguation read them and turn the error into the opposing influence.
 Implanting the earlier states into an unambiguous sentence and recomputing the rest reconstructs both influences.
-Both persist across intervening sentences, and the abandoned analysis becomes more visible in later behaviour as the opposing influence fades.
+Both persist across intervening sentences, and the abandoned analysis becomes more visible in later behaviour as the opposing influence fades, which we confirm prospectively on held-out items.
 Language models reuse the processing history behind an interpretation as well as the interpretation itself.
 \end{abstract}
 
@@ -270,6 +270,7 @@ Error on the main clause's share & $-$0.17 & 4/4\\
 \multicolumn{3}{l}{\textit{Distance reveals the abandoned analysis}}\\
 Priming effect on $L$ at 8 sentences & 0.56 & 9/9\\
 Rise of the net effect on $S$, 0 to 8 & 0.27 & 7/9\\
+\quad held-out, new sentences & 0.45 & 6/6\\
 \bottomrule
 \end{tabular}
 \caption{Main results by finding. Estimates in nats: across-model mixed-effects estimates with 95\% intervals, or medians over models without intervals. Commitment and error are coefficients per SD of the predictor within families and are comparable only with each other. Models: models whose 95\% interval excludes zero in the stated direction ($+$/$-$: both directions).}
@@ -293,7 +294,7 @@ In the \cond{pass} prime the same string sits in a passive clause, and its effec
 The effect also generalizes across constructions: an NP/S garden path (\ex{The student forgot the solution was \ldots}) primes object attachment in the NP/Z targets as well.
 
 \paragraph{Sampled text.}
-We sampled two continuations of every target fragment after every prime in 12 models, about 57,000 prompts per model.
+We sampled two continuations of every target fragment after every prime in 12 models.
 The garden-path prime keeps the clause open after the verb (Figure~\ref{fig:phenomenon}d).
 Continuations with an object and continuations that extend the clause without one both become more frequent, and continuations that start a new clause right after the verb become less frequent.
 This is what an analysis in which the verb's clause continues predicts, a broader effect than object attachment alone.
@@ -405,12 +406,12 @@ We inserted $k \in \{0, 1, 2, 4, 8\}$ short copular sentences between prime and 
 The priming effect on $L$ is still reliably positive after eight sentences in all nine models (Figure~\ref{fig:persistence}a).
 On $S$ the effect changes with distance (Figure~\ref{fig:persistence}b).
 Next to the prime the net effect is close to zero, and with more intervening sentences it grows, until after eight sentences the garden-path prime reliably raises the surprise at a later garden path in eight of nine models.
-%E023TEXT
+On the 48 held-out families, with a new set of natural intervening sentences and predictions fixed in advance, the same rise appears in all six models tested, from close to zero next to the prime to a reliable positive effect after eight sentences (Table~\ref{tab:glance}, Appendix~\ref{app:e019}).
 Measured with the removal of \S\ref{sec:mechanism} at $k \in \{0, 2, 8\}$ in two models, both contributions remain causally active after eight sentences (Figure~\ref{fig:persistence}c).
-Both shrink by similar fractions, and since the adaptation starts larger it loses more in absolute terms, while their interaction stays the same.
+Both shrink by similar fractions, so the larger adaptation loses more in absolute terms.
 The abandoned analysis becomes more visible in behaviour even as the states that carry its influence become less influential.
-This is an unmasking of an influence that was present all along, and on $L$ later text keeps reading the abandoned analysis at its original position without relay through the intervening sentences.
-A lasting effect is often taken as a sign of learning in human priming, but here an influence read from stored states lasts as long, so persistence alone does not identify the mechanism.
+On $L$ later text keeps reading the abandoned analysis at its original position, without relay through the intervening sentences.
+Persistence, often taken as a sign of learning in human priming, here holds for an influence read from stored states.
 
 \begin{figure*}[t]
 \centering
@@ -451,7 +452,6 @@ Behavioural evaluations of LMs that find no effect can miss mechanisms of this k
 
 \paragraph{Readouts use the history differently.}
 Question answering about the sentence \citep{christianson2001} does not track the residue across items (Appendix~\ref{app:other}), in line with the finding of \citet{hanna2025} that comprehension answers hardly use the garden-path features.
-The states a reanalysis leaves behind have task-dependent consequences, and a single measure can miss them.
 
 \paragraph{Interpretations that never reach the text.}
 A garden path shows that an interpretation the model formed itself, which never appears as a token, acts on later text as written content does \citep{cheng2026drag}.
@@ -473,7 +473,7 @@ The within-family manipulation, the interventions and the persistence experiment
 The verb $\times$ comma design was adopted after inspecting the first two models of the discovery set, and its confirmation rests on held-out items and pre-specified predictions, some of which failed (Appendix~\ref{app:prereg}).
 The implant reproduces less than half of the priming effect on $L$ in six of nine models, so the noun-phrase states suffice for the whole effect only in the models where removing them takes all of it away.
 The contributions of the two sites are measured by replacing states and are not a decomposition into additive parts.
-The growth of the net effect on $S$ with distance was first found in an analysis added after the persistence outcomes had been fixed (Appendix~\ref{app:e019}).
+The growth of the net effect on $S$ with distance was first found after the persistence outcomes had been fixed and then confirmed prospectively on held-out items with six models (Appendix~\ref{app:e019}).
 The overridden statements are templated, and the coding of sampled continuations is rule-based.
 The predictions for human readers are not tested here.
 

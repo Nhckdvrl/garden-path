@@ -26,3 +26,19 @@ Per model: net interaction on S and L at k ∈ {0, 2, 8}, A(k) = mean over prime
 
 ## After run
 (added below)
+
+### Results (6 models, 2026-12-05; `analyze.py`, `results/gp/E023_summary.csv`)
+Net verb × comma interaction (nats, 95% intervals):
+
+| model | S, k = 0 | S, k = 8 | S change | L, k = 8 |
+|---|---|---|---|---|
+| Gemma-2-9B | −0.09 [−0.35, 0.17] | +0.40 [0.21, 0.60] | +0.49 [0.27, 0.70] | +0.38 [0.27, 0.51] |
+| Llama-3.1-8B-Instruct | −0.13 [−0.34, 0.09] | +0.24 [0.10, 0.40] | +0.37 [0.19, 0.53] | +0.39 [0.25, 0.54] |
+| Llama-3.2-3B | −0.26 [−0.44, −0.09] | +0.28 [0.12, 0.42] | +0.54 [0.39, 0.67] | +0.27 [0.15, 0.40] |
+| Mistral-7B | −0.15 [−0.33, 0.02] | +0.29 [0.15, 0.46] | +0.44 [0.30, 0.58] | +0.34 [0.22, 0.49] |
+| Qwen2.5-7B | −0.03 [−0.24, 0.18] | +0.43 [0.26, 0.60] | +0.46 [0.29, 0.63] | +0.52 [0.35, 0.70] |
+| Qwen3-8B-Base | −0.20 [−0.54, 0.12] | +0.22 [0.08, 0.36] | +0.42 [0.15, 0.72] | +0.29 [0.19, 0.39] |
+
+- **H1 (S change > 0): 6/6, confirmed. H2 (S at k = 8 > 0): 6/6, confirmed. H3 (L at k = 8 > 0): 6/6, confirmed.**
+- The delayed emergence replicates prospectively on the 48 held-out families with a new pool of natural intervening sentences, with larger changes than in E019 (median +0.45 vs +0.27).
+- Run notes: fvcrc10 GPUs 0–3 and fvcrc13 GPUs 0–1, bf16, 341,520 items per model, no failures.
