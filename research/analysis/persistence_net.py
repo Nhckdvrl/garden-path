@@ -73,11 +73,13 @@ for f in sorted(glob.glob(str(ROOT / "results/gp/E019/*.scores.csv.gz"))):
                     r[f"{v}_dMC_k{k}"] = m["GP|MC"] - m["NB|MC"] - base - An
                     r[f"{v}_dboth_k{k}"] = m["GP|both"] - m["NB|both"] - base - An
                     r[f"{v}_I_k{k}"] = r[f"{v}_dboth_k{k}"] - r[f"{v}_dNP_k{k}"] - r[f"{v}_dMC_k{k}"]
+                    r[f"{v}_A11_k{k}"] = An + r[f"{v}_dboth_k{k}"]
                 r[f"{v}_change"] = r[f"{v}_k8"] - r[f"{v}_k0"]
                 r[f"{v}_dNP_change"] = r[f"{v}_dNP_k8"] - r[f"{v}_dNP_k0"]
                 r[f"{v}_dMC_change"] = r[f"{v}_dMC_k8"] - r[f"{v}_dMC_k0"]
                 r[f"{v}_sum_change"] = r[f"{v}_dNP_change"] + r[f"{v}_dMC_change"]
                 r[f"{v}_I_change"] = r[f"{v}_I_k8"] - r[f"{v}_I_k0"]
+                r[f"{v}_A11_change"] = r[f"{v}_A11_k8"] - r[f"{v}_A11_k0"]
             return r
         rows += [{"exp": "E019b", "model": t, **x} for x in boot(A, P, T, patched)]
     else:

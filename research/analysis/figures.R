@@ -487,36 +487,33 @@ fig_mechanism <- function() {
 
 # ---- Figure: persistence over intervening sentences ------------------------------------------------------------------
 fig_persistence <- function() {
-  # (a) residue on L (nats) at each distance, E019, 9 models
-  e <- merge(fread(file.path(R, "E019_summary.csv"))[grepl("^R[0-9]$", stat)], META, by = "model")
-  e[, kx := factor(as.integer(substr(stat, 2, 2)), c(0, 1, 2, 4, 8))]
-  md <- e[, .(est = median(est)), by = kx]
-  a <- ggplot(e, aes(kx, est)) +
-    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_line(aes(group = model), colour = BLUE, alpha = 0.3, linewidth = 0.35) +
-    geom_line(data = md, aes(group = 1), colour = BLUE, linewidth = 1) + geom_point(data = md, colour = BLUE, size = 1.9) +
-    annotate("text", x = 5, y = max(e$est) * 1.02, label = "9/9 > 0 at 8", hjust = 1, vjust = 1, size = 2.5, family = FONT,
-             fontface = "bold", colour = BLUE) +
-    coord_cartesian(ylim = c(-0.4, 1.2)) +
-    labs(x = "Intervening sentences", y = "Priming effect on L (nats)", title = "(a) Production, L") +
-    theme_paper(8.5) + theme(aspect.ratio = 1)
-  # (b) net residue on S at each distance (E019): the abandoned analysis surfaces as the adaptation fades
+  # (a) discovery: net priming effect on S at each distance (E019, 9 models)
   n <- fread(file.path(R, "E019_net.csv"))[exp == "E019" & grepl("^S_k[0-9]$", stat)]
-  n[, kx := factor(as.integer(sub("S_k", "", stat)), c(0, 1, 2, 4, 8))]
-  nm <- n[, .(est = median(est)), by = kx]
-  n8 <- n[kx == "8"]
-  b <- ggplot(n, aes(kx, est)) +
-    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_line(aes(group = model), colour = "grey55", alpha = 0.5, linewidth = 0.35) +
-    geom_line(data = nm, aes(group = 1), colour = "grey15", linewidth = 1) + geom_point(data = nm, colour = "grey15", size = 1.9) +
-    annotate("text", x = 5, y = 1.15, label = sprintf("%d/9 > 0 at 8", sum(n8$lo > 0)), hjust = 1, vjust = 1, size = 2.5,
-             family = FONT, fontface = "bold", colour = BLUE) +
-    annotate("text", x = 1, y = 1.15, label = "net", hjust = 0, vjust = 1, size = 2.5, family = FONT, fontface = "bold",
-             colour = "grey15") +
-    coord_cartesian(ylim = c(-0.4, 1.2)) +
-    labs(x = "Intervening sentences", y = "Net effect on S (nats)", title = "(b) Comprehension, S") +
-    theme_paper(8.5) + theme(aspect.ratio = 1)
-  # (c) E019b: the two contributions and the net residue on S, two models
+  n[, kx := as.integer(sub("S_k", "", stat))]
+  # (b) held-out replication with new intervening sentences (E023, 6 models, predictions fixed in advance)
+  h <- fread(file.path(R, "E023_summary.csv"))[grepl("^S_k[0-9]$", stat)]
+  h[, kx := as.integer(sub("S_k", "", stat))]
+  yl <- range(c(n$est, h$lo, h$hi, -0.45, 0.75))
+  netpanel <- function(d, title, ci, lab) {
+    md <- d[, .(est = median(est)), by = kx]
+    k8 <- d[kx == 8]
+    p <- ggplot(d, aes(factor(kx), est)) +
+      annotate("rect", xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = 0, fill = "grey95") +
+      geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
+      geom_line(aes(group = model), colour = "grey60", linewidth = 0.35, alpha = 0.8)
+    if (ci) p <- p + geom_linerange(aes(ymin = lo, ymax = hi), colour = "grey70", linewidth = 0.3,
+                                    position = position_dodge2(width = 0.35))
+    p + geom_line(data = md, aes(group = 1), colour = "grey10", linewidth = 1) +
+      geom_point(data = md, colour = "grey10", size = 1.9) +
+      annotate("text", x = Inf, y = yl[2], hjust = 1.05, vjust = 1, label = sprintf("%d/%d > 0 at 8", sum(k8$lo > 0), nrow(k8)),
+               size = 2.6, family = FONT, fontface = "bold", colour = BLUE) +
+      annotate("text", x = -Inf, y = yl[1], hjust = -0.08, vjust = -0.5, label = lab, size = 2.4, family = FONT, colour = "grey40") +
+      coord_cartesian(ylim = yl) +
+      labs(x = "Intervening sentences", y = "Net effect on S (nats)", title = title) + theme_paper(8.5) + theme(aspect.ratio = 1)
+  }
+  a <- netpanel(n, "(a) Discovery", FALSE, "9 models, copular sentences")
+  b <- netpanel(h, "(b) Held-out replication", FALSE, "6 models, new sentences")
+  # (c) E019b: the two contributions and the net effect on S, two models
   q <- fread(file.path(R, "E019b_summary.csv"))[measure == "S" & grepl("^(d_NP|d_MC|A_none)_k", stat)]
   q[, k := factor(sub(".*_k", "", stat), c(0, 2, 8))]
   q[, part := ifelse(grepl("NP", stat), "noun phrase", ifelse(grepl("MC", stat), "main clause", "net"))]
@@ -529,15 +526,15 @@ fig_persistence <- function() {
     geom_line(aes(linetype = label), linewidth = 0.5, position = pd) +
     geom_linerange(aes(ymin = lo, ymax = hi), linewidth = 0.4, position = pd) +
     geom_point(fill = "white", shape = 21, size = 1.4, stroke = 0.55, position = pd) +
-    annotate("text", x = 3.35, y = q[part == "noun phrase" & k == "8", max(est)] + 0.12, label = "noun\nphrase", hjust = 0, size = 2.3,
-             family = FONT, fontface = "bold", colour = BLUE, lineheight = 0.85) +
-    annotate("text", x = 3.35, y = q[part == "main clause" & k == "8", mean(est)], label = "main\nclause", hjust = 0, size = 2.3,
-             family = FONT, fontface = "bold", colour = VERM, lineheight = 0.85) +
+    annotate("text", x = 3.35, y = q[part == "noun phrase" & k == "8", max(est)] + 0.12, label = "residue", hjust = 0, size = 2.3,
+             family = FONT, fontface = "bold", colour = BLUE) +
+    annotate("text", x = 3.35, y = q[part == "main clause" & k == "8", mean(est)], label = "adaptation", hjust = 0, size = 2.3,
+             family = FONT, fontface = "bold", colour = VERM) +
     annotate("text", x = 3.35, y = q[part == "net" & k == "8", min(est)] - 0.12, label = "net", hjust = 0, size = 2.3,
              family = FONT, fontface = "bold", colour = "grey15") +
     scale_colour_manual(values = cols, guide = "none") + scale_linetype_manual(values = c("solid", "22"), name = NULL) +
-    scale_x_discrete(expand = expansion(add = c(0.4, 1.0))) +
-    labs(x = "Intervening sentences", y = "Contribution on S (nats)", title = "(c) Two contributions, S") +
+    scale_x_discrete(expand = expansion(add = c(0.4, 1.7))) +
+    labs(x = "Intervening sentences", y = "Contribution on S (nats)", title = "(c) What changes") +
     theme_paper(8.5) + theme(aspect.ratio = 1, legend.position = c(0.03, 0.47), legend.justification = c(0, 0.5),
                              legend.background = element_blank(), legend.key.width = unit(12, "pt"), legend.text = element_text(size = 6.2))
   p <- (a | b | c)

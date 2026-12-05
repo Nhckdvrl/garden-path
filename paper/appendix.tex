@@ -1,3 +1,4 @@
+\setlength{\emergencystretch}{3em}
 \appendix
 
 \section{Models}
@@ -286,6 +287,30 @@ On $L$ the residue declines over the same distance, reliably in five models.
 In the two models with patching, the main-clause contribution on $S$ shrinks by 0.45 and 0.38 nats from $k=0$ to $k=8$ and the noun-phrase contribution by 0.19 and 0.21 nats, and the net residue rises by 0.26 (0.07, 0.44) and 0.31 (0.18, 0.46) nats.
 A prospective replication (E023, predictions fixed before the run) used the 48 held-out families, a new pool of 32 short natural sentences (intransitive or copular, without an object, a subordinate clause or a comma) in two random orders, $k \in \{0, 2, 8\}$, and six models (Gemma-2-9B, Llama-3.1-8B-Instruct, Llama-3.2-3B, Mistral-7B, Qwen2.5-7B, Qwen3-8B-Base).
 The net effect on $S$ lies between $-0.26$ and $-0.03$ nats next to the prime and between 0.22 and 0.43 after eight sentences, the rise is reliable in all six models (median 0.45), and the priming effect on $L$ after eight sentences is reliably positive in all six.
+
+With the four cells of the removal design at distance $k$, $A_{00}$ (intact), $A_{10}$ (noun phrase replaced), $A_{01}$ (main clause replaced) and $A_{11}$ (both), the net effect decomposes as $A_{00} = A_{11} + C_{\text{NP}} + C_{\text{MC}} - I$, with $C_{\text{NP}} = A_{00} - A_{10}$, $C_{\text{MC}} = A_{00} - A_{01}$ and the interaction $I = A_{11} - A_{10} - A_{01} + A_{00}$.
+Table~\ref{tab:decomp} gives the change of each term from $k=0$ to $k=8$.
+In Llama-3.1-8B-Instruct the rise of the net effect comes from the two contributions, whose interaction does not change.
+In Mistral-7B the effect that remains with both sites replaced also rises, so positions outside the noun phrase and the main clause, such as the intervening sentences, add to the rise.
+
+\begin{table}[h]
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrr}
+\toprule
+$k=0 \rightarrow 8$ & Llama-3.1-8B-I. & Mistral-7B\\
+\midrule
+$C_{\text{NP}}$ & $-0.19$ \ci{$-0.31$}{$-0.08$} & $-0.21$ \ci{$-0.28$}{$-0.13$}\\
+$C_{\text{MC}}$ & $0.45$ \ci{0.30}{0.58} & $0.38$ \ci{0.27}{0.49}\\
+$-I$ & $0.05$ \ci{$-0.09$}{0.19} & $0.02$ \ci{$-0.07$}{0.10}\\
+$A_{11}$ & $-0.04$ \ci{$-0.11$}{0.02} & $0.12$ \ci{0.05}{0.19}\\
+\midrule
+$A_{00}$ (net) & $0.26$ \ci{0.07}{0.44} & $0.31$ \ci{0.18}{0.46}\\
+\bottomrule
+\end{tabular}
+\caption{Change of the terms of the net effect on $S$ over eight intervening sentences (nats, 95\% intervals). $C_{\text{MC}}$ is negative, so its rise is a weaker adaptation.}
+\label{tab:decomp}
+\end{table}
 
 \section{Context Manipulation}
 \label{app:e014}
