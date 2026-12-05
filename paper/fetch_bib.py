@@ -84,7 +84,7 @@ SRC = {
 
 
 # Known errors in the official metadata, corrected after fetching.
-AUTHOR_FIX = {"sturt1996": "Sturt, Patrick and Crocker, Matthew W."}
+AUTHOR_FIX = {"sturt1996": "Sturt, Patrick and Crocker, Matthew W.", "staub2007": "Staub, Adrian"}
 
 
 def get(cmd):
