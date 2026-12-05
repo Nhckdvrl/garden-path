@@ -30,7 +30,7 @@
 \newcommand{\ci}[2]{{\scriptsize\,(#1, #2)}}
 \makeatletter\newcommand{\rows}[1]{\@@input #1 }\makeatother
 
-\title{What a Garden Path Leaves Behind:\\ One Reanalysis, Two Opposing Influences in Language Models}
+\title{Reanalysis Does Not Erase Its History:\\ Opposing Influences of Garden-Path Sentences in Language Models}
 
 \author{Anonymous ACL submission}
 
@@ -38,88 +38,86 @@
 \maketitle
 
 \begin{abstract}
-A garden-path sentence makes a reader build an analysis and then abandon it.
-Unlike an error that is written in the context, this analysis exists only inside the reader, so it is unclear whether it outlives the reanalysis.
-We ask what an abandoned analysis does to the language that follows in causal language models, using NP/Z garden paths as primes in a verb $\times$ comma design across 24 open models.
-The abandoned object analysis primes later object attachment at about two thirds of the effect of a real object, and the effect replicates on three item sets and in sampled text.
-The same reanalysis also leaves an influence in the opposite direction.
-Manipulating the primes within item families shows that a stronger commitment to the abandoned analysis raises its effect on later text and a larger error at the disambiguation lowers it, so on comprehension-like measures the two cancel.
-The two influences are carried by different positions of the prime.
-Removing the noun phrase's states, which were computed under the object analysis, and implanting them into a sentence that never took that analysis give mirror-image results.
-Both influences outlast eight intervening sentences and decay at similar rates.
-Reanalysis in a language model does not erase the analysis it abandons. It adds an opposing influence of the resolved structure, which bears on accounts of priming as error-driven learning and on correcting language models by appending to their context.
+Understanding language means forming interpretations before all the evidence is in and revising them when it arrives.
+We ask whether a revision erases the interpretation it replaces.
+In a garden-path sentence such as \ex{While the man hunted the deer ran into the woods}, a language model first takes \ex{the deer} as the object of \ex{hunted} and then gives this analysis up.
+Across 24 open models, the abandoned analysis primes object attachment in later sentences at about two thirds of the effect of a real object.
+The same reanalysis drives an opposing adaptation toward the resolved structure, which grows with the error at the disambiguation, and on comprehension-like measures the two cancel.
+Interventions on the cached states separate and rebuild the two influences.
+The states of the noun phrase, computed under the abandoned analysis, carry the first.
+The states computed after the disambiguation carry the second, in proportion to the error.
+Implanting the noun phrase's states into a sentence that never had a garden path reconstructs both.
+Both remain causally active across eight intervening sentences, and as the adaptation fades the abandoned analysis surfaces in comprehension.
+Language models revise an interpretation without erasing the consequences of having held it.
 \end{abstract}
 
 \begin{figure}[t]
 \centering
 \resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[font=\normalsize, >=Stealth, tok/.style={inner sep=2pt, outer sep=0pt, rounded corners=1.5pt},
-  note/.style={font=\footnotesize, align=center, inner sep=1pt}]
+\begin{tikzpicture}[font=\normalsize, >=Stealth, tok/.style={inner sep=2.5pt, outer sep=0pt, rounded corners=1.5pt},
+  note/.style={font=\footnotesize, align=center, inner sep=1pt}, stage/.style={font=\footnotesize\bfseries, align=center, inner sep=1pt}]
 \node[anchor=west, tok] (w) at (0,0) {While the man hunted};
 \node[anchor=west, tok, fill=gpblue!14, draw=gpblue, line width=0.6pt] (np) at ([xshift=2pt]w.east) {the deer};
 \node[anchor=west, tok, fill=gporange!14, draw=gporange, line width=0.6pt] (mc) at ([xshift=2pt]np.east) {ran into the woods.};
-\node[note, text=gpblue, anchor=south] at ([yshift=2pt]w.north east) {commitment\\[-1pt]to an object};
-\node[note, text=gporange, anchor=south] at ([yshift=2pt, xshift=-12pt]mc.north) {error at\\[-1pt]\emph{ran}};
-\node[note, text=gpblue, anchor=north east] (npn) at ([yshift=-3pt, xshift=10pt]np.south) {states computed under\\[-1pt]the object analysis};
-\node[note, text=gporange, anchor=north west] (mcn) at ([yshift=-3pt, xshift=-4pt]mc.south) {states computed after\\[-1pt]the disambiguation};
-\draw[dashed, black!35] (-0.1,-1.75) -- (8.6,-1.75) node[pos=0.0, anchor=west, fill=white, note, text=black!60] {0 to 8 sentences};
-\node[anchor=west, tok, fill=black!5, draw=black!50] (tg) at (1.2,-2.75) {While the nurse washed the baby};
+\node[stage, text=gpblue, anchor=south] at ([yshift=3pt]np.north) {1 \,form\\[-1pt]\mdseries object analysis};
+\node[stage, text=gporange, anchor=south] at ([yshift=3pt]mc.north) {2 \,revise\\[-1pt]\mdseries error at \emph{ran}};
+\draw[->, black!45, line width=0.6pt] ([yshift=-1pt]np.south east) to[out=-35, in=-145] node[below, note, text=black!60]{read} ([yshift=-1pt, xshift=10pt]mc.south west);
+\node[note, text=gpblue, anchor=north] (npn) at ([yshift=-14pt, xshift=-14pt]np.south) {states computed under\\[-1pt]the object analysis};
+\node[note, text=gporange, anchor=north] (mcn) at ([yshift=-14pt, xshift=14pt]mc.south) {states computed from them\\[-1pt]after the disambiguation};
+\node[anchor=west, tok, fill=black!5, draw=black!50] (tg) at (1.3,-2.75) {While the nurse washed the baby};
 \node[anchor=west, inner sep=1pt] at (tg.east) {\,\ldots};
-\draw[->, gpblue, line width=0.9pt] (npn.south) to[out=-95, in=90] node[pos=0.8, left, note]{\textbf{residue}} ([xshift=-16pt]tg.north);
-\draw[->, gporange, line width=0.9pt] (mcn.south) to[out=-90, in=90] node[pos=0.8, right, note]{\textbf{adaptation}} ([xshift=26pt]tg.north);
-\node[note, anchor=north, align=center] at ([yshift=-3pt]tg.south -| 3.9,0) {object attachment: \textcolor{gpblue}{raised}\\
-  surprise at a later garden path: \textcolor{gpblue}{raised} $+$ \textcolor{gporange}{lowered} $\approx 0$};
+\node[stage, text=black!70, anchor=east] at ([xshift=-4pt]tg.west) {3 \,reuse};
+\draw[->, gpblue, line width=0.9pt] (npn.south) to[out=-95, in=90] node[pos=0.75, left, note]{\textbf{residue}} ([xshift=-16pt]tg.north);
+\draw[->, gporange, line width=0.9pt] (mcn.south) to[out=-90, in=90] node[pos=0.75, right, note]{\textbf{adaptation}} ([xshift=30pt]tg.north);
+\node[note, anchor=north, align=center] at ([yshift=-3pt]tg.south -| 4.0,0) {object attachment: \textcolor{gpblue}{raised}\\
+  surprise at a later garden path: \textcolor{gpblue}{raised} $+$ \textcolor{gporange}{lowered}};
 \end{tikzpicture}}
-\caption{One reanalysis, two influences on later text.
-The states of \ex{the deer} were computed under the abandoned object analysis and carry a residue of it, which grows with the commitment to that analysis (\S\ref{sec:residue}, \S\ref{sec:twoforces}).
-The states computed after the disambiguation carry an adaptation toward the resolved structure, which grows with the error at \ex{ran}.
-The two act in opposite directions on later comprehension (\S\ref{sec:mechanism}) and persist over several sentences (\S\ref{sec:persistence}).}
+\caption{One reanalysis, two opposing influences.
+(1) The states of \ex{the deer} are computed under the object analysis.
+(2) At \ex{ran} the analysis fails, and the states computed from there on read the noun phrase's states and carry an adaptation toward the resolved structure that grows with the error.
+(3) Later text reads both, and on a later garden path they act in opposite directions.}
 \label{fig:schema}
 \end{figure}
 
 \section{Introduction}
 
-When a language model (LM) revises its interpretation of a sentence, what happens to the interpretation it gave up?
+Understanding a sentence word by word means committing to an interpretation before the evidence is complete and revising it when new words arrive.
+When a language model (LM) revises an interpretation, what becomes of the one it gave up?
 Garden-path sentences make this question precise.
-In \ex{While the man hunted the deer ran into the woods}, \ex{the deer} is first attached as the object of \ex{hunted}, and the verb \ex{ran} shows that it is the subject of the main clause \citep{frazier1982}.
+In \ex{While the man hunted the deer ran into the woods}, \ex{the deer} is first attached as the object of \ex{hunted}, and \ex{ran} shows that it is the subject of the main clause \citep{frazier1982}.
 The object analysis is never stated in the text.
-The reader builds it from an ambiguous string and then abandons it.
-Work on garden paths in LMs has examined the sentence itself, asking whether surprisal predicts the difficulty \citep{futrell2019,vanschijndel2021,arehalli2022,huang2024} and whether the final interpretation is correct \citep{li2024incremental,amouyal2025}.
-Work on errors in context has examined content that is written in the context, such as a wrong reasoning step \citep{cheng2026drag} or a corrected statement.
-Such content can influence later text by being copied or attended to as tokens, whereas the object analysis of a garden path corresponds to no token and can only survive in the model's states.
-We ask what an analysis that the model itself built and abandoned does to the language that follows.
-This matters beyond garden paths, since applications often correct a model by appending to its context.
-If an interpretation the model never wrote down outlives its own revision, a correction can change what the model concludes without removing what it first understood.
+The model builds it from an ambiguous string and then abandons it.
+Work on garden paths in LMs has asked whether surprisal predicts the difficulty of the sentence \citep{futrell2019,vanschijndel2021,arehalli2022,huang2024} and whether its final interpretation is correct \citep{li2024incremental,amouyal2025}.
+Work on errors in context has asked what wrong content written in the context does to later outputs \citep{cheng2026drag}.
+Written content can be copied or attended to as tokens, whereas the object analysis corresponds to no token and can survive only in the model's states.
+We ask whether an interpretation that the model formed itself and then revised still shapes the language that follows.
+If it does, a correction can change what a model concludes without removing what it first understood, which matters for applications that correct models by appending to their context.
 
-Human readers show that the abandoned analysis can outlive the reanalysis.
-After reading a garden-path sentence, participants completed fragments such as \ex{While the nurse washed} with an object more often than after a version disambiguated by a comma \citep{vangompel2006}.
-In a causal transformer the question has a concrete form.
-When \ex{ran} arrives, the states of \ex{the deer} have already been computed under the object analysis, and they stay in the context unchanged, whereas the states computed after the disambiguation can encode the reanalysis.
-Later text can read either, and which one it reads decides whether the abandoned analysis lives on.
+Structural priming offers a behavioural window on this question.
+A sentence raises the probability of its structure in later sentences, and this persistence has been used to ask which abstract representations an LM builds \citep{prasad2019,sinclair2022}.
+Ordinary primes test the structure a sentence ends up with.
+A garden-path prime tests a structure that was built during processing and is absent from the final parse, so priming from it shows whether LMs reuse their processing history as well as their final analyses.
+Human readers do: after a garden-path sentence, participants complete fragments such as \ex{While the nurse washed} with an object more often than after a version disambiguated by a comma \citep{vangompel2006}.
 
-Garden-path primes also separate two accounts of how a sentence influences later processing.
+Garden-path primes also pull apart two accounts of how a sentence influences later processing.
 Residual activation holds that a processed structure stays active and is reused \citep{pickering1998}.
-Error-driven learning holds that a sentence adjusts expectations in proportion to its prediction error \citep{chang2006,jaeger2013}.
-With ordinary primes both accounts predict reuse of the prime's structure, and only the scaling with prediction error tells them apart, which is the evidence for error-driven in-context learning in LMs \citep{zhou2025icl,jumelet2024}.
-With a garden-path prime the two accounts predict opposite directions.
-Residual activation predicts reuse of the abandoned object analysis that grows with how strongly it was built.
-Error-driven learning predicts a shift toward the resolved structure that grows with the error at the disambiguation.
-Human data show only the net result of a prime.
-LMs let us manipulate the commitment and the error separately, and locate in the context what carries each influence.
+Error-driven learning holds that a sentence adjusts expectations in proportion to its prediction error \citep{chang2006,jaeger2013}, and the scaling of priming with prediction error is the evidence that in-context learning in LMs is error-driven \citep{zhou2025icl,jumelet2024}.
+With ordinary primes both accounts predict reuse of the prime's structure.
+With a garden-path prime they predict opposite directions.
+Residual activation predicts reuse of the abandoned object analysis, growing with how strongly it was built.
+Error-driven learning predicts a shift toward the resolved structure, growing with the error at the disambiguation.
+In a causal transformer both have concrete candidate carriers.
+The states of \ex{the deer} are computed under the object analysis before \ex{ran} arrives and stay in the context unchanged, and the states computed from \ex{ran} on can encode the reanalysis.
 
-We cross the prime's verb (optionally transitive or intransitive) with a comma after it, so that the abandoned analysis appears as the verb $\times$ comma interaction on later text, and measure it in 24 open models between 124M and 70B parameters.
-The abandoned analysis primes later object attachment at about two thirds of the effect of a real object (\S\ref{sec:residue}).
-On the comprehension-like measure its net effect is close to zero, because the reanalysis leaves a second influence in the opposite direction.
-Manipulating the primes within item families, we find that a stronger commitment to the object analysis raises the effect of the prime and a larger disambiguation error lowers it (\S\ref{sec:twoforces}).
-The two influences are carried by different positions.
-Removing the object-analysis states of the noun phrase and implanting them into a sentence that never took the object analysis give mirror-image results (\S\ref{sec:mechanism}).
-Both outlast eight intervening sentences and decay at similar rates (\S\ref{sec:persistence}).
-As a contrast case, we test statements that the context explicitly corrects, where the overridden content is written in the context (\S\ref{sec:facts}).
+We cross the prime's verb with a comma after it, so that the abandoned analysis appears as the verb $\times$ comma interaction on later text, and test 24 open models between 124M and 70B parameters.
+The abandoned analysis primes later object attachment at about two thirds of the effect of a real object (\S\ref{sec:residue}), and the reanalysis leaves an opposing influence that cancels it on comprehension-like surprise (\S\ref{sec:twoforces}).
+Interventions on the cached states show how the reanalysis produces the two influences, how they can be rebuilt in a sentence that never had a garden path, and how the abandoned analysis surfaces over later sentences as the adaptation fades (\S\ref{sec:mechanism}, \S\ref{sec:persistence}).
+Explicitly corrected statements provide a contrast case (\S\ref{sec:facts}).
 
 Our contributions are as follows.
-(1) We show that LMs carry an analysis they built and abandoned into later language, with controls for punctuation, local string overlap and verb bias, on three item sets and in sampled text.
-(2) We show that one reanalysis leaves two opposing influences, one growing with the commitment to the abandoned analysis and one with the disambiguation error, by manipulating both within item families.
-(3) We show by removing and implanting states that the two influences are carried by the noun phrase and by the positions after the disambiguation, and that both persist over several sentences.
+(1) We show that LMs reuse an analysis they built and abandoned, with controls for punctuation, local string overlap and verb bias, on three item sets and in sampled text.
+(2) We show that a reanalysis adds an opposing influence without removing the abandoned one, by manipulating the commitment and the error within item families.
+(3) We show by removing and implanting cached states that the noun phrase carries the abandoned analysis and the positions after the disambiguation turn the error into the adaptation, and that both last over several sentences.
 
 \section{Related Work}
 
@@ -133,15 +131,15 @@ These studies look inside the garden-path sentence, and we look at what it leave
 \paragraph{Structural priming and in-context adaptation.}
 Speakers reuse structures they have recently processed \citep{bock1986,pickering1998}.
 Residual activation and error-driven learning \citep{chang2006} are the two main accounts, and computational models combine short-lived activation with longer-lived learning \citep{reitter2011}, in line with a lexical boost that decays while abstract priming persists \citep{hartsuiker2008}.
-Less expected primes prime more \citep{jaeger2013}, and readers adapt to garden paths with exposure \citep{fine2013}, although rapid adaptation is small and hard to replicate \citep{harringtonstack2018,prasad2021}.
+Less expected primes prime more \citep{jaeger2013}, and readers adapt to garden paths with exposure \citep{fine2013}.
 \citet{vangompel2006} found priming of the abandoned analysis, and \citet{fujita2020} found that unambiguous primes ease later garden paths without removing lingering misinterpretation.
-In LMs, a prime raises the probability of its structure in a target \citep{prasad2019,sinclair2022,michaelov2023,pucci2026}, more so for less expected primes \citep{jumelet2024,zhou2025icl}.
+In LMs, a prime raises the probability of its structure in a target \citep{prasad2019,sinclair2022,michaelov2023,pucci2026}, more so for less expected primes \citep{jumelet2024,zhou2025icl}, and verb bias can be manipulated as a continuous variable inside in-context learning \citep{zhou2026verbbias}.
 These studies use unambiguous primes, where both accounts predict the same direction.
 
 \paragraph{Overridden and erroneous content in context.}
 Errors that are written in the context can steer later outputs, as wrong reasoning steps do \citep{cheng2026drag}, and models rarely retract their own wrong answers \citep{yang2025retraction} or correct themselves without feedback \citep{kamoi2024}.
-LMs sometimes refer to entities that a sentence did not introduce \citep{schuster2022}.
-Later tokens retrieve earlier bindings by attending back to where they were encoded \citep{prakash2026}, and activation patching, which replaces internal states with those from a counterfactual input, locates such information \citep{vig2020causal,meng2022locating,zhang2024patching}.
+Later tokens retrieve earlier bindings by attending back to where they were encoded \citep{prakash2026}, and activation patching, which replaces internal states with those from a counterfactual input, locates such information \citep{vig2020causal,meng2022locating,zhang2024patching} and tests causal accounts of a behaviour step by step \citep{hanna2023greater}.
+Human speakers prime structures from their own repaired speech errors \citep{slevc2013}.
 In a garden path the overridden content is a structure the model inferred, and its strength and the point at which it is overridden can be measured.
 
 \section{Design}
@@ -195,7 +193,6 @@ With \cond{tb} in place of \cond{gp} the same interaction gives the effect of a 
 \paragraph{Models and statistics.}
 We use 24 open causal LMs from the GPT-2, Pythia, Llama, Mistral, Gemma and Qwen families, base and instruction-tuned, between 124M and 70B parameters (Appendix~\ref{app:models}).
 22 models enter the main priming experiments and two more the items of \citet{christianson2001}, and the follow-up experiments use between two and twelve of them.
-Scores are exact log-probabilities without chat templates, and sampling uses temperature 1 without truncation.
 For each model we fit a linear mixed-effects model with sum-coded verb and comma, their interaction, and crossed random effects for prime and target families with maximal random slopes \citep{baayen2008,barr2013}, and a logistic model for sampled text \citep{jaeger2008}.
 Estimates across models add random effects for model (Appendix~\ref{app:stats}).
 Every confirmatory experiment had its predictions and analysis fixed in a dated record before its data were collected, and Appendix~\ref{app:prereg} lists every outcome, including those that failed.
@@ -203,7 +200,7 @@ Every confirmatory experiment had its predictions and analysis fixed in a dated 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_phenomenon}
-\caption{The abandoned analysis primes later language. (a) Object attachment $L$ after the four primes of the design and the real-object prime, centred per model and averaged over 22 models (bars: 95\% intervals over models). The interaction is the difference of the two slopes. (b) Verb $\times$ comma interaction on $L$ across models, for a real object, the garden path, the garden path against the \cond{nom} baseline in which the noun phrase is the pronoun \ex{they}, and a passive prime with the same local string (95\% intervals). (c) The garden-path interaction in each model on the three item sets, with medians, and the number of models whose interval is above zero. (d) Sampled continuations of \ex{While}~$s$~$v$ in 12 models: verb $\times$ comma interaction on the share of each continuation type (an object, a continuation of the clause without an object, a new clause with or without a comma, unclear).}
+\caption{The abandoned analysis primes later language. (a) Object attachment $L$ after the four primes of the design and the real-object prime, centred per model and averaged over 22 models (bars: 95\% intervals over models). The interaction is the difference of the two slopes. (b) Verb $\times$ comma interaction on $L$ across models, for a real object, the garden path, the garden path against the \cond{nom} baseline (pronoun \ex{they}), and a passive prime with the same local string (95\% intervals). (c) The garden-path interaction per model on the three item sets, with medians and the number of models whose interval is above zero. (d) Sampled continuations of \ex{While}~$s$~$v$ in 12 models: verb $\times$ comma interaction on the share of each continuation type.}
 \label{fig:phenomenon}
 \end{figure*}
 
@@ -245,8 +242,7 @@ Commitment also raises the residue on $L$ (14 of 22 models).
 The error effect belongs to garden-path resolutions: on the comma version of the target, where the disambiguating word is expected, it is close to zero (Appendix~\ref{app:stats}).
 
 \paragraph{The error lies at the disambiguation.}
-Garden-path strength varies between families together with other properties.
-We first manipulated it alone, keeping each prime up to the noun phrase fixed, which fixes the object analysis, and varying only the continuation of the main clause.
+We first manipulated the error alone, keeping each prime up to the noun phrase fixed, which fixes the object analysis, and varying only the continuation of the main clause.
 More surprising disambiguations lowered the residue on $S$ in the five models whose between-family analysis had shown an error effect, and not in the two in which it had not.
 Surprisal summed over the whole continuation predicts little, so the relevant error is the one at the point where the object analysis fails.
 On the items of \citet{christianson2001}, where the plausibility of the object changes only the main-clause continuation, the same within-family relation is negative in all ten models that answer the comprehension controls correctly.
@@ -254,73 +250,82 @@ On the items of \citet{christianson2001}, where the plausibility of the object c
 \paragraph{Manipulated within families.}
 Families differ in many properties at once, so we manipulated both within families.
 For 61 discovery families we added two verbs that can take the family's noun phrase as an object, the candidates with the highest and the lowest object expectation, and crossed the three verbs with three to nine continuations of the main clause whose disambiguating words differ in surprisal (Appendix~\ref{app:e018}).
-The verb changes the commitment while the continuation changes the error, and each model's own probabilities give both predictors, centred within family.
+The verb changes the initial expectation of an object while the continuation changes how hard the disambiguation is, and each model's own probabilities give both predictors, centred within family.
 On $S$, a stronger commitment raises the residue and a larger error lowers it, the error reliably in 8 of 8 models and the commitment in 7 (Figure~\ref{fig:quadrant}b).
 On $L$, commitment raises the residue in 5 of 8 models and the error has no effect (Figure~\ref{fig:quadrant}c).
 A garden-path prime has two influences in opposite directions, and we call the second one the adaptation toward the resolved structure.
-Production-like attachment reflects mainly the commitment to the abandoned analysis, and comprehension-like surprise reflects both, with opposite signs that leave a small net effect.
 In human research the two are studied in separate paradigms, priming of production \citep{vangompel2006} and adaptation in reading \citep{fine2013}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_quadrant}
-\caption{Commitment and error act in opposite directions. Each point is one model, with 95\% intervals for the commitment effect (blue, horizontal) and the error effect (vermillion, vertical) on the residue. (a) Properties of the prime family, between families, on $S$ (22 models). (b, c) Within-family manipulation of the verb (commitment) and the continuation (error), on $S$ and on $L$ (8 models). Counts: models whose interval excludes zero in the predicted direction. Open symbols: instruction-tuned models.}
+\caption{Commitment and error act in opposite directions. One point per model, with 95\% intervals for the commitment effect (blue, horizontal) and the error effect (vermillion, vertical) on the residue. (a) Properties of the prime family, between families, on $S$ (22 models). (b, c) Within-family manipulation of the verb (commitment) and the continuation (error), on $S$ and on $L$ (8 models). Counts: models whose interval excludes zero in the predicted direction. Open symbols: instruction-tuned models.}
 \label{fig:quadrant}
 \end{figure*}
 
-\section{Where the Two Influences Are Carried}
+\section{How Reanalysis Produces Two Opposing Influences}
 \label{sec:mechanism}
 
 In the garden-path prime, the states of \ex{the deer} were computed under the object analysis and are identical to those in a prime where it is a real object.
-The states of \ex{ran into the woods} were computed after the disambiguation.
-We test which of them carries each influence by replacing states, in nine models between 1.4B and 70B parameters.
+The states of \ex{ran into the woods} were computed after the disambiguation, from inputs that include the noun phrase's states.
+We intervene on these states in nine models between 1.4B and 70B parameters (Appendix~\ref{app:patching}).
 
-\paragraph{Removal.}
+\paragraph{Separating the two influences.}
 At every layer, we replace the states of the noun phrase in \cond{gp} with those of the same tokens in \cond{cue}, where the comma has made the noun phrase a subject, and recompute the rest of the prime.
-The target then reads counterfactual keys and values at the noun phrase (NP) or at the main clause (MC), and original ones elsewhere, so that removing the main clause means reading main-clause states recomputed after the replaced noun phrase.
-The same replacement in \cond{nb} with \cond{nc} as donor is subtracted, so the effect is not imported information about the comma (Appendix~\ref{app:patching}).
-On $S$, removing the noun-phrase states lowers the residue and removing the main-clause states raises it, in all nine models (Figure~\ref{fig:mechanism}a, open symbols).
-On $L$, removing the noun-phrase states takes away between 29\% and all of the residue, all of it in Qwen2.5-32B and Llama-3.1-70B, whereas removing the main-clause states leaves most of it or raises it.
+The target then reads original or counterfactual keys and values at the noun phrase (NP) and at the main clause (MC), in all four combinations.
+The same replacement in \cond{nb} with \cond{nc} as donor is subtracted, so that no information about the comma is imported.
+On $S$ the intact prime has almost no net effect (Figure~\ref{fig:mechanism}a).
+Replacing the noun phrase leaves the adaptation alone, which lowers the surprise at a later garden path in all nine models.
+Replacing the main clause leaves the residue alone, which raises it in all nine.
+Replacing both brings the residue back close to zero.
+The two do not simply add: the noun phrase contributes more when the main-clause states are replaced as well (Appendix~\ref{app:patching}), as expected if the main clause computes the adaptation from the noun phrase's states.
+On $L$, replacing the noun-phrase states takes away between 29\% and all of the residue, whereas replacing the main-clause states leaves most of it in place.
 
-\paragraph{Implant.}
-Removal shows that the noun-phrase states are necessary.
-To test whether they are sufficient, we reverse the replacement.
+\paragraph{The error becomes adaptation after the disambiguation.}
+If the main clause produces the adaptation, its contribution should follow the error at the disambiguation.
+Across the families of the discovery set, the larger the error, the more the main-clause states lower the residue on $S$, in all nine models (Figure~\ref{fig:mechanism}d, Appendix~\ref{app:link}).
+A larger error also marks an object analysis that was held more firmly when it failed, and the noun phrase's contribution grows with it in five models, whereas the commitment measured at the verb does not change the noun phrase's contribution.
+%E022WITHIN
+
+\paragraph{Rebuilding the influences.}
+To test whether the noun-phrase states are sufficient, we reverse the replacement.
 The states of the noun phrase in \cond{gp} are implanted into \cond{cue}, a prime that never took the object analysis, and the main clause is recomputed after them (the intransitive pair \cond{nb} into \cond{nc} is subtracted).
-On $S$ the result mirrors removal in all nine models (Figure~\ref{fig:mechanism}a, filled symbols).
-The implanted noun phrase raises the residue, and the main-clause states recomputed after it lower the residue.
-A sentence that never contained the reanalysis acquires both influences once it contains states computed under the object analysis.
-On $L$ the implant produces a residue in 8 of 9 models, and its size follows how much removal had taken away (Figure~\ref{fig:mechanism}b).
-In the two largest models, where removing the noun phrase takes away all of the residue, the implant reproduces all of it.
+A sentence that never was a garden path then acquires both influences (Figure~\ref{fig:mechanism}b).
+The implanted noun phrase raises the residue on $S$ and the main-clause states recomputed after it lower the residue, in all nine models.
+The adaptation that the recomputed main clause produces again follows the error of the garden path whose states were implanted, in seven of nine models.
+On $L$ the implant produces a residue in eight of nine models (Figure~\ref{fig:mechanism}c).
+In Qwen2.5-32B and Llama-3.1-70B, removing the noun-phrase states eliminates nearly the entire residue, and implanting them into the comma prime restores an effect of the same size.
 
 \paragraph{What the states carry.}
-States of the same tokens computed under the object analysis in a different context leave the residue intact, whereas states from an intransitive prime remove it like the comma donor (Figure~\ref{fig:mechanism}c).
-The effect of the replacement lies in the analysis that the states encode.
-Replacing the noun-phrase states only in the upper layers has no effect, so later text reads the abandoned analysis from the noun phrase's keys and values in the lower and middle layers (Appendix~\ref{app:patching}).
-A linear probe trained on noun phrases without a comma, object against subject, classifies noun phrases after a comma with 96\% to 99\% accuracy, so the states encode the noun phrase's role apart from the punctuation that resolves it.
+States of the same tokens computed under the object analysis in a different context leave the residue intact, whereas states from an intransitive prime remove it like the comma donor, so the effect lies in the analysis that the states encode (Appendix~\ref{app:patching}).
+Replacing the noun-phrase states only in the upper layers has no effect, so later text reads the abandoned analysis from the noun phrase's keys and values in the lower and middle layers.
+A linear probe trained without commas separates object from subject noun phrases after a comma with 96\% to 99\% accuracy, so the states encode the role apart from the punctuation.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_mechanism}
-\caption{Removal and implant. (a) Effect on the residue on $S$ of swapping the noun-phrase states (horizontal) or the main-clause states (vertical), when they are removed from the garden path (open) or implanted into the comma prime (filled). Gray lines join the two estimates of a model, and the dashed line marks equal and opposite effects. (b) On $L$, the share of the residue that removing the noun-phrase states takes away and the share of the full residue that implanting them reproduces (dashed: equality). (c) Residue on $L$ retained when the noun-phrase states come from the comma prime, from the same analysis in another context, or from an intransitive prime (seven models, medians). Intervals: 95\%, from resampling prime and target families.}
+\caption{How the reanalysis produces two opposing influences (nine models). (a) Residue on $S$ when the target reads original states or states recomputed after replacing the noun phrase of \cond{gp} with that of \cond{cue}, at the noun phrase (NP), the main clause (MC) or both. (b) Contribution of each site to the residue on $S$, removed from the garden path (open) or implanted into the comma prime (filled). (c) On $L$, the residue removed with the noun-phrase states against the residue produced by implanting them (nats, 95\% intervals, dashed: equality). (d) Effect of the prime family's commitment and error (per SD) on the noun-phrase and main-clause contributions on $S$ (filled: 95\% interval excludes zero).}
 \label{fig:mechanism}
 \end{figure*}
 
-\section{How Long the Influences Last}
+\section{Abandoned Analyses Remain Functional across Sentences}
 \label{sec:persistence}
 
-In human research, activation is short-lived and learning lasts \citep{hartsuiker2008,reitter2011}, so the two influences might differ in persistence.
+In human priming, abstract structural priming lasts over several sentences while the lexical boost decays \citep{hartsuiker2008}, and computational models tie these time scales to learning and activation \citep{reitter2011}.
+In a transformer the states of the prime stay in the context, so the question is whether later text keeps reading them.
 We inserted $k \in \{0, 1, 2, 4, 8\}$ short copular sentences between prime and target, with three random orders of the sentences per family, in nine models (Appendix~\ref{app:e019}).
-The residue on $L$ falls after the first sentence and then stays level, and the error effect on $S$ declines more steadily (Figure~\ref{fig:persistence}a, b).
-Neither influence outlasts the other in any model.
-These two curves come from different measures, so we also measured both influences on $S$ with the removal of \S\ref{sec:mechanism} at $k \in \{0, 2, 8\}$ in two models.
-On this common readout the noun-phrase and the main-clause contributions keep 59\% to 77\% of their size after eight sentences and decline together (Figure~\ref{fig:persistence}c), so they keep cancelling at every distance.
-In human priming a short-lived activation and a lasting learned component can be told apart.
-In LMs both influences are read from states that stay in the context, and they last alike.
+The residue on $L$ is still reliably positive after eight sentences in all nine models (Figure~\ref{fig:persistence}a).
+On $S$ the picture changes with distance (Figure~\ref{fig:persistence}b).
+Next to the prime the net effect is close to zero, and with more intervening sentences it grows, until after eight sentences the garden-path prime reliably raises the surprise at a later garden path in eight of nine models.
+Measured with the removal of \S\ref{sec:mechanism} at $k \in \{0, 2, 8\}$ in two models, both contributions remain causally active after eight sentences, and the adaptation loses more of its size than the residue (Figure~\ref{fig:persistence}c).
+The abandoned analysis, masked next to the prime, surfaces in comprehension as the adaptation fades.
+On $L$, removing the noun phrase together with everything computed after it changes the residue in step with removing the noun phrase alone at every distance, so later text keeps reading the abandoned analysis at its original position and the intervening sentences do not relay it.
+A lasting effect is often taken as a sign of learning in human priming, but here an influence read from stored states lasts as long.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_persistence}
-\caption{Persistence over intervening sentences. (a) Residue on $L$ and (b) the error effect on $S$, relative to adjacent prime and target (thin lines: models, thick: median). (c) Effects on $S$ of removing the noun-phrase states (blue) and the main-clause states (vermillion) in two models (95\% intervals).}
+\caption{Influences over intervening sentences. (a) Residue on $L$ and (b) net residue on $S$ after $k$ sentences (thin: models, thick: median, nine models). (c) Contributions of the noun phrase (blue) and the main clause (vermillion) to the residue on $S$, measured by removal, and the net residue, in two models (95\% intervals).}
 \label{fig:persistence}
 \end{figure*}
 
@@ -328,13 +333,11 @@ In LMs both influences are read from states that stay in the context, and they l
 \label{sec:facts}
 
 In a garden path the abandoned content was inferred by the model.
-As a contrast, we test content that the context states and then corrects.
+As a contrast, we test content that the context states and then corrects, a case with a human counterpart in priming from repaired speech errors \citep{slevc2013}.
 We built 196 items from ten frames (\ex{The meeting is on Thursday. Correction: The meeting is on Monday.}) and measured, after \ex{To confirm, the meeting is on}, how much more likely the overridden value is than the correct one, relative to a control that mentions the overridden value about another entity.
 The overridden value pulls later predictions toward itself in eight of nine models up to 70B (Figure~\ref{fig:facts}a).
-Attention knockout shows two routes (Figure~\ref{fig:facts}b).
-In five models, blocking the answer's attention to the overridden statement leaves the pull intact and blocking all later positions removes it, so later positions relay the value.
-In Qwen2.5-7B, Qwen2.5-32B and Llama-3.1-70B, blocking the answer's own access already halves or removes the pull, so the answer reads the statement directly, as later text reads the abandoned noun phrase.
-Replacing the states of the overridden statement with states computed after a warning (\ex{Mistake:}) leaves the pull largely intact (Appendix~\ref{app:facts}).
+Attention knockout shows two routes (Figure~\ref{fig:facts}b, Appendix~\ref{app:facts}).
+In five models later positions relay the value, and in Qwen2.5-7B, Qwen2.5-32B and Llama-3.1-70B the answer reads the statement directly, as later text reads the abandoned noun phrase.
 Overridden content persists whether it was inferred or stated, and the route depends on the model.
 
 \begin{figure}[t]
@@ -347,58 +350,54 @@ Overridden content persists whether it was inferred or stated, and the route dep
 \section{Discussion and Conclusion}
 \label{sec:discussion}
 
-A reanalysis in an LM adds an influence of the resolved structure without removing the influence of the abandoned one.
-The abandoned analysis stays in the states of the noun phrase, computed before the disambiguation, and the resolved one is read from the states after it.
-Its effect on later text grows with how strongly it was built, as residual activation predicts, and the effect of the resolved structure grows with the error, as error-driven learning predicts.
+A reanalysis in an LM adds an influence of the resolved structure without removing that of the abandoned one.
+The abandoned analysis stays in the states of the noun phrase, and the positions after the disambiguation read these states and turn the error into an opposing adaptation.
+Residual activation and error-driven learning both hold, each for one of the two influences.
 \citet{zhou2025icl} took the inverse-frequency effect as evidence that in-context learning is error-driven.
-Our results support error-driven adaptation and show that it coexists with a residue it does not cancel, which an account of in-context learning in terms of prediction error alone would miss.
-The competing representations proposed for lingering misinterpretation in humans \citep{slattery2013} correspond here to different positions of the context.
-The size of the error, the surprisal at the disambiguation, is also what \citet{zhou2026belief} relate to the update of the parser's beliefs, and our results suggest that this update shapes later sentences as well as the current one.
+Our results support error-driven adaptation and show that it coexists, within one forward computation, with a retained history that it does not cancel.
+The competing representations proposed for lingering misinterpretation in humans \citep{slattery2013} have a concrete counterpart here in states at different positions, computed before and after the disambiguation.
+The error is also what \citet{zhou2026belief} relate to the update of the parser's beliefs, and our results suggest that this update shapes later sentences as well as the current one.
 
 \paragraph{Null effects can hide opposing influences.}
-On the comprehension-like measure the garden-path prime has almost no net effect, which on its own would suggest that the abandoned analysis does not reach comprehension.
-Manipulating its two sources and replacing the states that carry them shows two reliable influences that cancel.
-Rapid syntactic adaptation in human reading is small and hard to replicate \citep{harringtonstack2018,prasad2021}, and the same cancellation could contribute there.
+On the comprehension-like measure the garden-path prime has almost no net effect in the next sentence, which on its own would suggest that the abandoned analysis does not reach comprehension.
+Interventions reveal two reliable influences that cancel, much as downstream computations compensate for an ablated component \citep{mcgrath2023hydra}, and the cancellation gives way with distance, when the abandoned analysis surfaces.
+Rapid syntactic adaptation in human reading is small and hard to replicate \citep{harringtonstack2018,prasad2021}, and a similar cancellation could contribute there.
+
+\paragraph{Readouts use the history differently.}
+Production-like attachment reflects mainly the abandoned analysis, and comprehension-like surprise reflects both influences.
+Question answering about the sentence \citep{christianson2001} does not track the residue across items (Appendix~\ref{app:other}), in line with the finding of \citet{hanna2025} that comprehension answers hardly use the garden-path features.
+The states a reanalysis leaves behind have task-dependent consequences, and a single measure can miss them.
 
 \paragraph{Interpretations that never reach the text.}
-Work on errors in context asks what wrong tokens do to later outputs \citep{cheng2026drag}.
-A garden path shows that an interpretation the model formed itself, which never appears as a token, does the same.
+A garden path shows that an interpretation the model formed itself, which never appears as a token, acts on later text as written content does \citep{cheng2026drag}.
 Reading an ambiguous prefix commits the states of the words read so far to one analysis, and a later word that overturns it leaves those states in place.
-The same holds for any interpretation a model forms and then revises as it reads, such as the referent of a pronoun or the sense of an ambiguous word.
-What a model once took its input to mean becomes part of the context that later text reads, and the garden path is a case in which this interpretation and its revision can be measured separately.
-
-\paragraph{Correction by appending.}
-A disambiguating word or a correcting sentence changes what later positions compute and leaves the earlier representation in place.
-An appended correction leaves the corrected content as an input to later predictions, whether it was stated (\S\ref{sec:facts}) or inferred by the model itself, which applications that update a model's context by appending corrections should take into account.
+The same may hold for other interpretations a model forms and revises as it reads, such as the referent of a pronoun or the sense of an ambiguous word, and the interventions used here apply to them directly.
+An appended correction leaves the corrected content as an input to later predictions, whether it was stated (\S\ref{sec:facts}) or inferred.
 
 \paragraph{Transferring the human paradigm.}
 \label{sec:transfer}
-The human study compared transitive completions after \cond{gp} and \cond{cue} primes \citep{vangompel2006}.
-In LMs this raw contrast is reliably positive in only 4 of 12 models, because the models also copy the prime's punctuation.
-After a garden-path prime, up to 29\% of the continuations are themselves comma-less garden-path sentences, against 0.2\% to 2.4\% after a comma prime, and they are even more frequent after a comma-less intransitive prime.
-The raw contrast counts them against the residue.
-Without them the raw contrast is positive in all 12 models (Appendix~\ref{app:transfer}).
-Human participants completed the fragments aloud, and crossing the comma with the verb is needed to transfer the paradigm to text.
-Lingering misinterpretation in question answering \citep{christianson2001} does not track the residue across items (Appendix~\ref{app:other}), in line with the finding of \citet{hanna2025} that comprehension answers hardly use the garden-path features.
+The raw human statistic, transitive completions after \cond{gp} against \cond{cue} \citep{vangompel2006}, is reliably positive in only 4 of 12 models, because after a comma-less prime the models often write comma-less garden paths themselves.
+Without these the contrast is positive in all 12 models (Appendix~\ref{app:transfer}), and transferring the paradigm to text requires crossing the comma with the verb.
 
-\paragraph{A prediction for human readers.}
-If human priming after garden paths is partly error-driven, varying only the continuation of a fixed garden-path prefix should change later reading while leaving the priming of the abandoned analysis in production unchanged.
+\paragraph{Predictions for human readers.}
+If human priming after garden paths combines a retained analysis and an error-driven adaptation, varying only the continuation of a fixed garden-path prefix should change later reading while leaving the priming of the abandoned analysis in production unchanged.
+If the adaptation fades faster, the priming of garden-path difficulty in reading should grow with the distance between prime and target.
 
 \paragraph{Conclusion.}
-A garden-path sentence leaves the abandoned analysis in the noun phrase and the resolved one after the disambiguation.
-The two respond to the commitment and the error, mirror each other under removal and implant, and last over several sentences.
-What a model has given up continues to shape what it reads and writes next.
+A garden-path sentence leaves the abandoned analysis in the states of the noun phrase, and the reanalysis turns the error into an opposing adaptation in the states that follow.
+Both influences can be removed and rebuilt, and both last over several sentences.
+Language models revise an interpretation without erasing the consequences of having held it.
 
 \section*{Limitations}
 
 We study English NP/Z garden paths in depth and NP/S and main-verb/reduced-relative garden paths in single experiments (Appendix~\ref{app:other}), so other languages and ambiguity types may behave differently.
 Our models are open models up to 70B parameters, because the analyses require exact log-probabilities and internal states.
-The within-family manipulation, the patching experiments and the persistence experiments were run on two to nine of the 24 models, chosen to span families and sizes.
+The within-family manipulation, the interventions and the persistence experiments were run on two to nine of the 24 models, chosen to span families and sizes.
 The verb $\times$ comma design was adopted after inspecting the first two models of the discovery set, and its confirmation rests on held-out items and pre-specified predictions, some of which failed (Appendix~\ref{app:prereg}).
 The implant reproduces less than half of the residue on $L$ in six of nine models, so the noun-phrase states suffice for the whole residue only in the models where removing them takes all of it away.
-The intervening sentences in the persistence experiment are short copular sentences, and other material may shorten or lengthen the influences.
+The growth of the net effect on $S$ with distance was found in an analysis added after the persistence outcomes had been fixed (Appendix~\ref{app:e019}), and the intervening sentences are short copular sentences.
 The overridden statements are templated, and the coding of sampled continuations is rule-based.
-We derive a prediction for human readers but do not test it.
+The predictions for human readers are not tested here.
 
 \section*{Ethical Considerations}
 

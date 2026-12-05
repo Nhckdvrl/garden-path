@@ -22,3 +22,25 @@ E013 removal and E020 implant scores (`results/gp/E013/<model>.scores.csv.gz`, `
 
 ## Results
 (added below after the fits)
+
+### Results (9 models, 2026-12-05; `analyze.R`, `results/gp/E021_summary.csv`)
+
+Coefficients per SD of the family predictor (nats); counts = 95% interval excludes 0 in that direction. Exploratory rows added after the first fit: `net` (A_none) and `rem_both` (A_none − A_both).
+
+| measure | contribution | commitment: median, + / − | error: median, + / − |
+|---|---|---|---|
+| S | removal NP | 0.00, 1 / 0 | +0.08, 5 / 0 |
+| S | removal MC | +0.09, 1 / 0 | **−0.50, 0 / 9** |
+| S | implant NP | −0.03, 2 / 0 | **+0.18, 9 / 0** |
+| S | implant MC | −0.05, 0 / 1 | **−0.16, 0 / 7** |
+| S | net (A_none) | 5 / 0 | 0 / 8 |
+| L | removal NP | +0.01, 0 / 0 | **+0.12, 8 / 0** |
+| L | removal MC | +0.17, 5 / 0 | −0.07, 1 / 4 |
+| L | implant NP | −0.05, 0 / 0 | +0.13, 6 / 0 |
+| L | net (A_none) | 6 / 0 | 4 / 0 |
+
+- **M1 (commitment raises the NP contribution on S): 1/9, not confirmed.**
+- **M2 (error makes the MC contribution on S more negative): 9/9, confirmed** (median −0.50 nats per SD; the NP contribution rises by +0.08, so the net error effect on S is carried by the MC).
+- **M3 (implant): E_MC with error 7/9 confirmed; E_NP with commitment 2/9 not confirmed.**
+- Not predicted: the error raises the NP contribution (S 5/9 removal, 9/9 implant; L 8/9 removal). The error at the disambiguation (surprisal of the main-clause word after the comma-less vs comma prefix) also indexes how firmly the object analysis is held at the end of the noun phrase.
+- Commitment at the verb predicts the net residue (S 5/9, L 6/9) but not the NP or MC contribution taken alone; where it acts is not localized by this between-family analysis. E022 tests it within families.

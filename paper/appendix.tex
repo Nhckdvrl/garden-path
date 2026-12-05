@@ -8,6 +8,7 @@ All weights are public Hugging Face checkpoints: GPT-2 \citep{radford2019languag
 Pythia-410M is the seed-1 checkpoint of the Pythia suite.
 Log-probabilities are computed on the jointly tokenized prime and target, with the prime preceded by the beginning-of-sequence token and separated from the target by a space.
 A target token counts toward the continuation if its character span starts at or after the continuation's first character.
+Scores are exact log-probabilities without chat templates, and sampling uses temperature 1 without truncation.
 Priming scores were computed in bfloat16.
 Patching runs used float32 for models up to 8B parameters, where the cached and the full-sequence computations agree to $10^{-4}$ nats, and bfloat16 for Qwen2.5-32B and Llama-3.1-70B, which ran on two GPUs.
 Sampled completions were generated with vLLM \citep{kwon2023vllm} using temperature 1, top-$p$ 1, at most 24 new tokens and a stop at the first line break.
@@ -124,6 +125,7 @@ Role direction & (i) a probe trained without commas classifies primes with comma
 Patching & (i) NP retains $\le 50\%$ and less than MC on $L$ (ii) MC changes $S$ more than NP & (i) 7/9 (ii) 8/9\\
 Commitment and error within families & (i) commitment raises the residue on $L$ (ii) error lowers it on $S$ (iii) both in the same model & (i) 5/8 (ii) 8/8 (iii) 5/8\\
 Implant & (i) residue on $L$ (ii) at least half of the full residue (iii) residue on $S$ raised & (i) 8/9 (ii) \emph{3/9} (iii) 9/9\\
+Contributions between families & (i) commitment raises the noun phrase's contribution on $S$ (ii) error lowers the main clause's contribution on $S$ (iii) the same for the implant & (i) \emph{1/9} (ii) 9/9 (iii) error 7/9, commitment \emph{2/9}\\
 Persistence & four competing outcomes for the residue on $L$ and the error effect on $S$ after 8 sentences & none in the majority: both $<0.8$ 3/9, both $\ge 0.8$ 2/9, difference includes zero 9/9 (reported by model)\\
 Persistence, patching & NP and MC contributions on $S$ differ in retained fraction & no difference in 2/2 (competing outcome 3)\\
 Overridden statements & (i) the overridden value pulls later predictions (ii) more when read before the warning (iii) re-encoding the statement removes the pull & (i) 8/9 (ii) 6/9 (iii) \emph{0/9}\\
@@ -147,6 +149,9 @@ Table~\ref{tab:patching} gives all estimates with intervals.
 In the depth analysis the overwrite starts at layer $\lfloor fL \rfloor$ for $f \in \{0.25, 0.5, 0.75\}$, so that the noun phrase's keys and values below that layer keep the object analysis.
 The retained fractions when the overwrite starts at a quarter, half and three quarters of the depth are 0.51 (0.41, 0.61), 1.07 (1.01, 1.12) and 1.01 (1.00, 1.01) for Llama-3.1-8B-Instruct, 0.56 (0.45, 0.65), 1.06 (1.02, 1.12) and 1.02 (1.01, 1.04) for Mistral-7B, and 0.22 (0.02, 0.35), 0.44 (0.28, 0.55) and 1.04 (1.01, 1.08) for Qwen2.5-7B.
 Replacing both the noun phrase and the main clause retains 0.32 to 0.67 of the residue.
+On $S$ the two replacements interact: the interaction of the $2 \times 2$ design (noun phrase replaced or not, main clause replaced or not) is negative in all nine models and reliably so in seven.
+With the main-clause states also replaced, removing the noun phrase lowers the residue by a median of 0.99 nats, against 0.72 nats with the original main clause.
+With other donors of the noun-phrase states (seven models), the residue retained on $L$ has a median of 0.28 for the comma prime, 0.93 for the same tokens computed under the object analysis in a different context, and 0.36 for an intransitive prime.
 For the role direction we take, at each layer, the difference between the mean noun-phrase states of object primes without a comma (\cond{tb}) and subject primes without a comma (\cond{nb}), fit without the prime's own family.
 In the middle half of the layers the projection of the noun-phrase states on this direction is set to the subject mean, and the same shift along three norm-matched random directions serves as control.
 The residue retained is 0.50 to 0.92 with the role direction and 0.42 to 0.83 with random directions, and the role direction retains less in Llama-3.2-3B, Llama-3.1-8B-Instruct and Qwen2.5-32B.
@@ -214,6 +219,18 @@ The same implant from \cond{nb} into \cond{nc} is subtracted, so the estimate is
 On $L$ the implant reproduces between 0.15 and 0.43 of the full residue in six models, 0.68 in Qwen2.5-7B, and 1.10 and 1.08 in Qwen2.5-32B and Llama-3.1-70B, with an interval above zero in all models but Qwen3-8B-Base.
 On $S$ the implanted noun phrase raises the residue by 0.20 to 1.66 nats and the recomputed main clause lowers it by 0.35 to 0.82 nats, all intervals excluding zero.
 
+\section{Commitment, Error and the Two Contributions}
+\label{app:link}
+
+For each pair of prime and target family in the removal and implant experiments, the contribution of the noun phrase is the residue lost when its states are removed, $A_{\text{none}} - A_{\text{NP}}$, and that of the main clause $A_{\text{none}} - A_{\text{MC}}$, and for the implant the effects $E_{\text{NP}}$ and $E_{\text{MC}}$ of Appendix~\ref{app:implant}.
+Each contribution is regressed on the standardized commitment and error of the prime family with crossed random intercepts for prime and target families, as in the between-family analysis of \S\ref{sec:twoforces}.
+The predictions, written before the fits, were that commitment raises the noun phrase's contribution and error makes the main clause's contribution more negative on $S$.
+The second holds in all nine models (median $-0.50$ nats per SD) and for the implant in seven.
+The first does not (one of nine models).
+The error also raises the noun phrase's contribution, on $S$ in five models for removal and nine for the implant, and on $L$ in eight models for removal.
+The commitment at the verb predicts the net residue (on $S$ in five models and on $L$ in six) without predicting either contribution alone.
+%E022APPENDIX
+
 \section{Persistence}
 \label{app:e019}
 
@@ -250,6 +267,11 @@ Qwen2.5-32B & 1.14 (0.95, 1.44) & 1.33 (0.75, 2.28) & $-0.19$ ($-1.15$, 0.41)\\
 The patching follow-up used Llama-3.1-8B-Instruct and Mistral-7B at $k \in \{0, 2, 8\}$ with the first order of sentences.
 The noun-phrase contribution on $S$ retains 0.77 (0.65, 0.89) and 0.63 (0.53, 0.73), and the main-clause contribution 0.66 (0.55, 0.77) and 0.59 (0.47, 0.70), with differences of $-0.10$ ($-0.25$, 0.04) and $-0.04$ ($-0.18$, 0.08).
 On $L$, the total effect of removing the noun phrase and recomputing everything after it shrinks with distance in step with its direct effect, so the intervening sentences do not take over relaying the abandoned analysis.
+
+After the frozen outcomes had been evaluated, we also tracked the net residue on $S$ over distance (\texttt{persistence\_net.py}).
+Next to the prime it is close to zero (median 0.07 nats), and it grows with distance in all nine models, reliably in seven, so that after eight sentences it is reliably positive in eight of nine models (median 0.28 nats).
+On $L$ the residue declines over the same distance, reliably in five models.
+In the two models with patching, the main-clause contribution on $S$ shrinks by 0.45 and 0.38 nats from $k=0$ to $k=8$ and the noun-phrase contribution by 0.19 and 0.21 nats, and the net residue rises by 0.26 (0.07, 0.44) and 0.31 (0.18, 0.46) nats.
 
 \section{Context Manipulation}
 \label{app:e014}

@@ -13,7 +13,11 @@ HERE = Path(__file__).resolve().parent
 SRC = {
     # key: (kind, id, expected title)
     "cheng2026drag": ("arxiv", "2602.04288", "Contextual Drag: How Errors in the Context Affect LLM Reasoning"),
-    "zhou2026belief": ("arxiv", "2606.27206", "Syntactic Belief Update as the Driver of Garden Path Processing Difficulty"),
+    "zhou2026belief": ("acl", "2026.emnlp-main.1805", "Syntactic Belief Update as the Driver of Garden Path Processing Difficulty"),
+    "zhou2026verbbias": ("acl", "2026.emnlp-main.989", "Causal Interventions on Continuous Variables: A Case Study on Verb Bias in Steering Vectors"),
+    "slevc2013": ("doi", "10.1037/a0029525", "To err is human; To structurally prime from errors is also human"),
+    "mcgrath2023hydra": ("arxiv", "2307.15771", "The Hydra Effect: Emergent Self-repair in Language Model Computations"),
+    "hanna2023greater": ("arxiv", "2305.00586", "How does GPT-2 compute greater-than"),
     "amouyal2025": ("acl", "2025.acl-long.403", "When the LM misunderstood the human chuckled"),
     "amouyal2026": ("acl", "2026.acl-long.1040", "Comparing human and language models sentence processing difficulties on complex structures"),
     "yoshida2026": ("acl", "2026.acl-long.1694", "An Existence Proof for Neural Language Models That Can Explain Garden-Path Effects via Surprisal"),

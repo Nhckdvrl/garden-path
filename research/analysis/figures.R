@@ -391,117 +391,142 @@ fig_quadrant <- function() {
 
 # ---- Figure: where the two influences are carried (removal vs implant) -----------------------------------------
 fig_mechanism <- function() {
-  # (a) S: effect of swapping the noun-phrase states (x) and the main-clause states (y). Removal (E013) takes the
-  # object-analysis states out of a garden-path prime; implant (E020) puts them into a prime that never had them.
+  # (a) S: the residue under the four combinations of original and replaced states (E013 2x2): natural, noun phrase
+  # replaced, main clause replaced, both replaced.
+  pt <- merge(fread(file.path(TAB, "patching_2x2.csv"))[measure == "S"], META, by = "model")
+  w <- dcast(pt, model + label ~ stat, value.var = "est")
+  cells <- rbind(w[, .(model, cell = "none", y = A_none)], w[, .(model, cell = "NP", y = A_none + d_NP)],
+                 w[, .(model, cell = "MC", y = A_none + d_MC)], w[, .(model, cell = "both", y = A_none + d_both)])
+  cells[, cell := factor(cell, c("none", "NP", "MC", "both"))]
+  med <- cells[, .(y = median(y)), by = cell]
+  med[, col := c("grey15", VERM, BLUE, "grey15")[as.integer(cell)]]
+  a <- ggplot(cells, aes(cell, y)) +
+    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
+    geom_line(aes(group = model), colour = "grey70", linewidth = 0.3) +
+    geom_point(colour = "grey60", size = 0.8) +
+    geom_line(data = med, aes(group = 1), colour = "grey15", linewidth = 0.8) +
+    geom_point(data = med, aes(colour = col), size = 2.2) +
+    annotate("text", x = 2, y = med[cell == "NP", y] - 0.42, label = "adaptation\nalone", size = 2.4,
+             family = FONT, fontface = "bold", colour = VERM, lineheight = 0.85) +
+    annotate("text", x = 3, y = med[cell == "MC", y] + 0.45, label = "residue\nalone", size = 2.4,
+             family = FONT, fontface = "bold", colour = BLUE, lineheight = 0.85) +
+    scale_colour_identity() + coord_cartesian(ylim = c(-1.6, 2.4)) +
+    labs(x = "States replaced", y = "Residue on S (nats)", title = "(a) Replacing states, S") +
+    theme_paper(8.5) + theme(aspect.ratio = 1)
+  # (b) S: contribution of each site, measured by removal (E013, open) and by implant (E020, filled), per model
   rm0 <- fread(file.path(TAB, "patching_2x2.csv"))[measure == "S" & stat %in% c("d_NP", "d_MC")]
-  rm0[, stat := sub("d_", "", stat)][, kind := "removal"]
+  rm0[, `:=`(site = sub("d_", "", stat), kind = "removal", est = -est, lo2 = -hi, hi2 = -lo)][, `:=`(lo = lo2, hi = hi2)]
   im0 <- fread(file.path(R, "E020_summary.csv"))[measure == "S" & stat %in% c("E_NP", "E_MC")]
-  im0[, stat := sub("E_", "", stat)][, kind := "implant"]
-  m <- rbind(rm0[, .(model, kind, stat, est, lo, hi)], im0[, .(model, kind, stat, est, lo, hi)])
-  w <- merge(dcast(m, model + kind ~ stat, value.var = c("est", "lo", "hi")), META, by = "model")
-  w[, kind := factor(kind, c("removal", "implant"))]
-  seg <- dcast(w, model ~ kind, value.var = c("est_NP", "est_MC"))
-  lim <- max(abs(c(w$lo_NP, w$hi_NP, w$lo_MC, w$hi_MC))) * 1.02; fams <- intersect(FAMILIES, as.character(w$family))
-  a <- ggplot(w, aes(est_NP, est_MC)) +
-    geom_abline(slope = -1, intercept = 0, colour = "grey70", linewidth = 0.3, linetype = "22") +
-    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) + geom_vline(xintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_segment(data = seg, aes(x = est_NP_removal, y = est_MC_removal, xend = est_NP_implant, yend = est_MC_implant),
-                 inherit.aes = FALSE, colour = "grey85", linewidth = 0.25) +
-    geom_errorbar(aes(ymin = lo_MC, ymax = hi_MC), width = 0, colour = VERM, linewidth = 0.35, alpha = 0.8) +
-    geom_errorbar(aes(xmin = lo_NP, xmax = hi_NP), width = 0, orientation = "y", colour = BLUE, linewidth = 0.35, alpha = 0.8) +
-    geom_point(aes(shape = family, fill = ifelse(kind == "implant", "grey15", "white")), colour = "grey15", size = 1.6, stroke = 0.55) +
-    annotate("text", x = -lim * 0.95, y = lim * 0.95, hjust = 0, vjust = 1, label = "removal", size = 2.8, family = FONT,
-             fontface = "bold", colour = "grey15") +
-    annotate("text", x = lim * 0.95, y = -lim * 0.95, hjust = 1, vjust = 0, label = "implant", size = 2.8, family = FONT,
-             fontface = "bold", colour = "grey15") +
-    scale_shape_manual(values = SHAPES_FILLED, limits = fams, name = NULL) + scale_fill_identity() +
-    coord_cartesian(xlim = c(-lim, lim), ylim = c(-lim, lim)) +
-    labs(x = "Swap noun-phrase states (nats)", y = "Swap main-clause states (nats)", title = "(a) Mirror images on S") +
-    theme_paper(8.5) + theme(aspect.ratio = 1, axis.title.x = element_text(colour = BLUE, face = "bold"),
-                             axis.title.y = element_text(colour = VERM, face = "bold"))
-  # (b) L: share of the residue that removing the noun-phrase states takes away (1 - rho_NP, E013) against the share
-  # of the full-prime residue that implanting them reproduces (E020)
-  r <- fread(file.path(R, "E013/summary.csv"))[measure == "L" & stat == "rho_NP", .(model, x = 1 - est, xlo = 1 - hi, xhi = 1 - lo)]
-  i <- fread(file.path(R, "E020_summary.csv"))[measure == "L" & stat == "ratio_NP", .(model, y = est, ylo = lo, yhi = hi)]
+  im0[, `:=`(site = sub("E_", "", stat), kind = "implant")]
+  m <- merge(rbind(rm0[, .(model, site, kind, est, lo, hi)], im0[, .(model, site, kind, est, lo, hi)]), META, by = "model")
+  m[, label := factor(label, META[order(params)]$label)]
+  m[, col := ifelse(site == "NP", BLUE, VERM)]
+  b <- ggplot(m, aes(est, label)) +
+    geom_vline(xintercept = 0, colour = "grey30", linewidth = 0.35) +
+    geom_line(aes(group = interaction(model, site), colour = col), linewidth = 0.35, alpha = 0.5) +
+    geom_point(aes(colour = col, fill = ifelse(kind == "implant", col, "white")), shape = 21, size = 1.5, stroke = 0.55) +
+    annotate("text", x = 1.55, y = 0.6, label = "noun\nphrase", hjust = 1, vjust = 0, size = 2.4, family = FONT,
+             fontface = "bold", colour = BLUE, lineheight = 0.85) +
+    annotate("text", x = -1.55, y = 0.6, label = "main\nclause", hjust = 0, vjust = 0, size = 2.4, family = FONT,
+             fontface = "bold", colour = VERM, lineheight = 0.85) +
+    scale_colour_identity() + scale_fill_identity() + coord_cartesian(xlim = c(-1.6, 1.7)) +
+    labs(x = "Contribution on S (nats)", y = NULL, title = "(b) Removal and implant, S") +
+    theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.y = element_text(size = 6), panel.grid.major.y = element_blank())
+  # (c) L: residue the noun-phrase states take away when removed against the residue they produce when implanted (nats)
+  r <- fread(file.path(TAB, "patching_2x2.csv"))[measure == "L" & stat == "d_NP", .(model, x = -est, xlo = -hi, xhi = -lo)]
+  i <- fread(file.path(R, "E020_summary.csv"))[measure == "L" & stat == "E_NP", .(model, y = est, ylo = lo, yhi = hi)]
   ri <- merge(merge(r, i, by = "model"), META, by = "model")
-  b <- ggplot(ri, aes(x, y)) +
+  lim <- c(-0.05, max(c(ri$xhi, ri$yhi)) * 1.05)
+  c <- ggplot(ri, aes(x, y)) +
     geom_abline(slope = 1, intercept = 0, colour = "grey60", linewidth = 0.3, linetype = "22") +
     geom_errorbar(aes(ymin = ylo, ymax = yhi), width = 0, colour = BLUE, linewidth = 0.35, alpha = 0.6) +
     geom_errorbar(aes(xmin = xlo, xmax = xhi), width = 0, orientation = "y", colour = BLUE, linewidth = 0.35, alpha = 0.6) +
-    geom_point(aes(shape = family), fill = BLUE, colour = BLUE, size = 1.7, stroke = 0.55) +
-    geom_text_repel(aes(label = label), size = 2.3, family = FONT, colour = "grey25", min.segment.length = 0.2,
-                    segment.colour = "grey70", segment.size = 0.25, box.padding = 0.25, seed = 4, max.overlaps = 20) +
-    scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
-    scale_x_continuous(limits = c(-0.1, 1.25), breaks = seq(0, 1, 0.5)) + scale_y_continuous(limits = c(-0.1, 1.6), breaks = seq(0, 1.5, 0.5)) +
-    labs(x = "Share removed by swapping NP out", y = "Share reproduced by swapping NP in", title = "(b) Necessity and sufficiency, L") +
+    geom_point(colour = BLUE, size = 1.6) +
+    geom_text_repel(data = ri[params >= 30], aes(label = label), size = 2.2, family = FONT, colour = "grey25", min.segment.length = 0.1,
+                    segment.colour = "grey70", segment.size = 0.25, nudge_x = -0.25, nudge_y = 0.12, seed = 4) +
+    coord_cartesian(xlim = lim, ylim = lim) +
+    labs(x = "Removed (nats)", y = "Implanted (nats)", title = "(c) Noun phrase, L") +
     theme_paper(8.5) + theme(aspect.ratio = 1)
-  # (c) other donors (E016): residue retained after replacing the noun-phrase states
-  s16 <- fread(file.path(R, "E016/summary_models.csv"))
-  c0 <- rbind(s16[, .(model, cond = "comma\nprime", rho = rho_CUE_E013)],
-              s16[, .(model, cond = "same\nanalysis", rho = rho_SAME)],
-              s16[, .(model, cond = "intrans.\nverb", rho = rho_NBD)])
-  c0[, cond := factor(cond, unique(cond))]
-  c0 <- merge(c0, META, by = "model")
-  c0[, col := ifelse(cond == "comma\nprime", BLUE, GREY)]
-  med <- c0[, .(m = median(rho), top = max(rho), col = col[1]), by = cond]
-  c <- ggplot(c0, aes(cond, rho)) +
-    geom_hline(yintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
-    stat_summary(fun = median, geom = "crossbar", width = 0.5, linewidth = 0.3, colour = "grey20") +
-    geom_text(data = med, aes(cond, pmax(top, m) + 0.1, label = sprintf("%.2f", m), colour = col), fontface = "bold",
-              size = 2.6, family = FONT) +
-    geom_point(aes(shape = family, colour = col), fill = "white", size = 1.4, stroke = 0.6,
-               position = position_jitter(width = 0.12, height = 0, seed = 1)) +
-    scale_colour_identity() + scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
-    coord_cartesian(ylim = c(-0.05, 1.25)) +
-    labs(x = "Donor of the noun-phrase states", y = "Residue retained on L", title = "(c) Which donor removes it") +
-    theme_paper(8.5) + theme(aspect.ratio = 1)
-  a <- a + guides(shape = guide_legend(nrow = 1, override.aes = list(fill = "grey30", colour = "grey30")))
-  p <- (a | b | c) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
-  save(p, "fig_mechanism", 6.3, 2.55)
+  # (d) S: what sets each contribution. Between families (E021, 9 models): error and commitment of the prime family
+  # as predictors of the noun-phrase and main-clause contributions measured by removal.
+  e <- fread(file.path(R, "E021_summary.csv"))[measure == "S" & contribution %in% c("rem_NP", "rem_MC")]
+  e[, key := paste(term, contribution)]
+  e <- e[key %in% c("commit rem_NP", "err rem_NP", "err rem_MC")]
+  e[, key := factor(key, c("commit rem_NP", "err rem_NP", "err rem_MC"),
+                    c("commit.\n→ NP", "error\n→ NP", "error\n→ MC"))]
+  e[, col := ifelse(contribution == "rem_NP", BLUE, VERM)]
+  e[, rel := (lo > 0 & est > 0) | (hi < 0 & est < 0)]
+  cnt <- e[, .(n = sum(rel), N = .N, top = max(hi), bot = min(lo), col = col[1]), by = key]
+  d <- ggplot(e, aes(key, est)) +
+    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
+    geom_linerange(aes(ymin = lo, ymax = hi, colour = col), linewidth = 0.35, alpha = 0.5,
+                   position = position_dodge2(width = 0.6)) +
+    geom_point(aes(colour = col, fill = ifelse(rel, col, "white"), group = model), shape = 21, size = 1.3, stroke = 0.5,
+               position = position_dodge2(width = 0.6)) +
+    geom_text(data = cnt, aes(key, ifelse(key == "error\n→ MC", bot - 0.08, top + 0.08), label = paste0(n, "/", N), colour = col),
+              size = 2.5, family = FONT, fontface = "bold") +
+    scale_colour_identity() + scale_fill_identity() +
+    labs(x = NULL, y = "Effect per SD (nats)", title = "(d) What sets each, S") +
+    theme_paper(8.5) + theme(aspect.ratio = 1, axis.text.x = element_text(size = 7, lineheight = 0.85))
+  p <- (a | b | c | d)
+  save(p, "fig_mechanism", 7.0, 2.15)
 }
 
 # ---- Figure: persistence over intervening sentences ------------------------------------------------------------------
 fig_persistence <- function() {
-  e <- merge(fread(file.path(R, "E019_summary.csv"))[grepl("^[RD][0-9]$", stat)], META, by = "model")
-  e[, trace := substr(stat, 1, 1)][, k := as.integer(substr(stat, 2, 2))]
-  e[, ret := est / est[k == 0], by = .(model, trace)]
-  e[, kx := factor(k, c(0, 1, 2, 4, 8))]
-  curve <- function(tr, col, title, yl) {
-    d <- e[trace == tr]
-    md <- d[, .(ret = median(ret)), by = kx]
-    end <- md[kx == "8"]
-    ggplot(d, aes(kx, ret)) +
-      geom_hline(yintercept = c(0, 1), colour = "grey30", linewidth = c(0.35, 0.3), linetype = c("solid", "22")) +
-      geom_line(aes(group = model), colour = col, alpha = 0.3, linewidth = 0.35) +
-      geom_line(data = md, aes(group = 1), colour = col, linewidth = 1) +
-      geom_point(data = md, colour = col, size = 1.9) +
-      annotate("text", x = 5.15, y = end$ret, label = sprintf("%.0f%%", 100 * end$ret), hjust = 0, size = 2.7,
-               family = FONT, fontface = "bold", colour = col) +
-      scale_x_discrete(expand = expansion(add = c(0.3, 0.75))) + coord_cartesian(ylim = c(-0.1, 1.4)) +
-      labs(x = "Intervening sentences", y = yl, title = title) + theme_paper(8.5) + theme(aspect.ratio = 1)
-  }
-  a <- curve("R", BLUE, "(a) Residue on L", "Retained (relative to adjacent)")
-  b <- curve("D", VERM, "(b) Error effect on S", "Retained (relative to adjacent)")
-  # (c) the two contributions on S, measured by patching at each distance (E019b)
-  q <- merge(fread(file.path(R, "E019b_summary.csv"))[measure == "S" & grepl("^d_(NP|MC)_k", stat)], META, by = "model")
-  q[, site := ifelse(grepl("NP", stat), "noun phrase", "main clause")][, k := factor(sub(".*_k", "", stat), c(0, 2, 8))]
-  pd <- position_dodge(width = 0.25)
-  c <- ggplot(q, aes(k, est, colour = site, group = interaction(site, model))) +
+  # (a) residue on L (nats) at each distance, E019, 9 models
+  e <- merge(fread(file.path(R, "E019_summary.csv"))[grepl("^R[0-9]$", stat)], META, by = "model")
+  e[, kx := factor(as.integer(substr(stat, 2, 2)), c(0, 1, 2, 4, 8))]
+  md <- e[, .(est = median(est)), by = kx]
+  a <- ggplot(e, aes(kx, est)) +
     geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
-    geom_line(aes(linetype = label), linewidth = 0.55, position = pd) +
-    geom_linerange(aes(ymin = lo, ymax = hi), linewidth = 0.45, position = pd) +
-    geom_point(aes(shape = family), fill = "white", size = 1.6, stroke = 0.6, position = pd) +
-    annotate("text", x = 3.3, y = q[site == "main clause" & k == "8", mean(est)], label = "main\nclause", hjust = 0,
-             size = 2.4, family = FONT, fontface = "bold", colour = VERM, lineheight = 0.85) +
-    annotate("text", x = 3.3, y = q[site == "noun phrase" & k == "8", mean(est)], label = "noun\nphrase", hjust = 0,
-             size = 2.4, family = FONT, fontface = "bold", colour = BLUE, lineheight = 0.85) +
-    scale_colour_manual(values = c("noun phrase" = BLUE, "main clause" = VERM), guide = "none") +
-    scale_shape_manual(values = SHAPES_FILLED, guide = "none") +
-    scale_linetype_manual(values = c("solid", "22"), name = NULL) +
-    scale_x_discrete(expand = expansion(add = c(0.4, 0.95))) +
-    labs(x = "Intervening sentences", y = "Effect of the swap on S (nats)", title = "(c) Two contributions, S") +
-    theme_paper(8.5) + theme(aspect.ratio = 1, legend.position = c(0.03, 0.5), legend.justification = c(0, 0.5), legend.direction = "horizontal",
-                             legend.background = element_blank(), legend.key.width = unit(14, "pt"), legend.text = element_text(size = 6.5))
+    geom_line(aes(group = model), colour = BLUE, alpha = 0.3, linewidth = 0.35) +
+    geom_line(data = md, aes(group = 1), colour = BLUE, linewidth = 1) + geom_point(data = md, colour = BLUE, size = 1.9) +
+    annotate("text", x = 5, y = max(e$est) * 1.02, label = "9/9 > 0 at 8", hjust = 1, vjust = 1, size = 2.5, family = FONT,
+             fontface = "bold", colour = BLUE) +
+    coord_cartesian(ylim = c(-0.4, 1.2)) +
+    labs(x = "Intervening sentences", y = "Residue on L (nats)", title = "(a) Production, L") +
+    theme_paper(8.5) + theme(aspect.ratio = 1)
+  # (b) net residue on S at each distance (E019): the abandoned analysis surfaces as the adaptation fades
+  n <- fread(file.path(R, "E019_net.csv"))[exp == "E019" & grepl("^S_k[0-9]$", stat)]
+  n[, kx := factor(as.integer(sub("S_k", "", stat)), c(0, 1, 2, 4, 8))]
+  nm <- n[, .(est = median(est)), by = kx]
+  n8 <- n[kx == "8"]
+  b <- ggplot(n, aes(kx, est)) +
+    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
+    geom_line(aes(group = model), colour = "grey55", alpha = 0.5, linewidth = 0.35) +
+    geom_line(data = nm, aes(group = 1), colour = "grey15", linewidth = 1) + geom_point(data = nm, colour = "grey15", size = 1.9) +
+    annotate("text", x = 5, y = 1.15, label = sprintf("%d/9 > 0 at 8", sum(n8$lo > 0)), hjust = 1, vjust = 1, size = 2.5,
+             family = FONT, fontface = "bold", colour = BLUE) +
+    annotate("text", x = 1, y = 1.15, label = "net", hjust = 0, vjust = 1, size = 2.5, family = FONT, fontface = "bold",
+             colour = "grey15") +
+    coord_cartesian(ylim = c(-0.4, 1.2)) +
+    labs(x = "Intervening sentences", y = "Net residue on S (nats)", title = "(b) Comprehension, S") +
+    theme_paper(8.5) + theme(aspect.ratio = 1)
+  # (c) E019b: the two contributions and the net residue on S, two models
+  q <- fread(file.path(R, "E019b_summary.csv"))[measure == "S" & grepl("^(d_NP|d_MC|A_none)_k", stat)]
+  q[, k := factor(sub(".*_k", "", stat), c(0, 2, 8))]
+  q[, part := ifelse(grepl("NP", stat), "noun phrase", ifelse(grepl("MC", stat), "main clause", "net"))]
+  q[part != "net", `:=`(est = -est, lo2 = -hi, hi2 = -lo)][part != "net", `:=`(lo = lo2, hi = hi2)]
+  q <- merge(q, META, by = "model")
+  pd <- position_dodge(width = 0.3)
+  cols <- c("noun phrase" = BLUE, "main clause" = VERM, net = "grey15")
+  c <- ggplot(q, aes(k, est, colour = part, group = interaction(part, model))) +
+    geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) +
+    geom_line(aes(linetype = label), linewidth = 0.5, position = pd) +
+    geom_linerange(aes(ymin = lo, ymax = hi), linewidth = 0.4, position = pd) +
+    geom_point(fill = "white", shape = 21, size = 1.4, stroke = 0.55, position = pd) +
+    annotate("text", x = 3.35, y = q[part == "noun phrase" & k == "8", max(est)] + 0.12, label = "noun\nphrase", hjust = 0, size = 2.3,
+             family = FONT, fontface = "bold", colour = BLUE, lineheight = 0.85) +
+    annotate("text", x = 3.35, y = q[part == "main clause" & k == "8", mean(est)], label = "main\nclause", hjust = 0, size = 2.3,
+             family = FONT, fontface = "bold", colour = VERM, lineheight = 0.85) +
+    annotate("text", x = 3.35, y = q[part == "net" & k == "8", min(est)] - 0.12, label = "net", hjust = 0, size = 2.3,
+             family = FONT, fontface = "bold", colour = "grey15") +
+    scale_colour_manual(values = cols, guide = "none") + scale_linetype_manual(values = c("solid", "22"), name = NULL) +
+    scale_x_discrete(expand = expansion(add = c(0.4, 1.0))) +
+    labs(x = "Intervening sentences", y = "Contribution on S (nats)", title = "(c) Two contributions, S") +
+    theme_paper(8.5) + theme(aspect.ratio = 1, legend.position = c(0.03, 0.47), legend.justification = c(0, 0.5),
+                             legend.background = element_blank(), legend.key.width = unit(12, "pt"), legend.text = element_text(size = 6.2))
   p <- (a | b | c)
   save(p, "fig_persistence", 6.3, 2.2)
 }
