@@ -22,3 +22,22 @@ Per model, contribution (E013 removal c_NP, c_MC; E020 implant E_NP, E_MC) and m
 
 ## After run
 (added below)
+
+### Results (9 models, 2026-12-05; `run.py` on fvcrc13, `analyze.R`, `results/gp/E024_summary.csv`)
+Model per contribution: `c ~ commit + npend + err + (1 | prime) + (1 | target)`; counts = 95% interval excludes 0 (+ / −).
+
+| measure | contribution | commit | npend | err |
+|---|---|---|---|---|
+| S | removal NP | +0.01, 1/0 | +0.02, 0/0 | +0.07, 5/0 |
+| S | removal MC | +0.09, 1/0 | −0.03, 0/1 | **−0.49, 0/9** |
+| S | implant NP | −0.02, 2/0 | +0.03, 2/0 | +0.17, 9/0 |
+| S | implant MC | −0.04, 0/2 | +0.01, 0/0 | −0.16, 0/7 |
+| L | removal NP | +0.01, 0/0 | −0.02, 0/0 | +0.12, 8/0 |
+| L | removal MC | +0.17, 5/0 | −0.00, 0/0 | −0.06, 1/4 |
+
+Median Pearson r across families: npend–error 0.05, commitment–error 0.14, npend–commitment −0.12.
+
+- **N1 (npend raises the NP removal contribution on L and on S): 0/9 and 0/9, not confirmed.**
+- **N2 (error lowers the MC contribution on S with npend in the model): 9/9, confirmed.**
+- **N3 (npend correlates more with the error than commitment does): not confirmed** (0.05 vs 0.14).
+- Reading: the comma expectation after the noun phrase does not capture what the noun phrase carries. Among the measured properties, only the error at the disambiguation predicts the noun phrase's contribution (L 8/9, implant S 9/9). Whether a different NP-end measure (e.g. a probe score) would do better is open.
