@@ -22,7 +22,7 @@
 \usepackage{adjustbox}
 \usepackage{tikz}
 \usepackage{pifont}
-\usetikzlibrary{arrows.meta,calc}
+\usetikzlibrary{arrows.meta,calc,backgrounds}
 \definecolor{gpblue}{HTML}{0072B2}
 \definecolor{gporange}{HTML}{D55E00}
 
@@ -51,75 +51,60 @@ Both persist across intervening sentences, and the abandoned analysis becomes mo
 Language models reuse the processing history behind an interpretation as well as the interpretation itself.
 \end{abstract}
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[x=0.8cm, y=0.8cm, >=Stealth,
-  cell/.style={rounded corners=1pt, line width=0.35pt},
-  tokl/.style={font=\small, inner sep=1pt, anchor=base},
-  note/.style={font=\scriptsize, align=center, inner sep=1pt},
-  stage/.style={font=\footnotesize\bfseries, align=center, inner sep=1pt}]
-% ---- prime: token x layer states ----
-\foreach \i/\w in {0/While,1/the,2/man,3/hunted} {
-  \node[tokl] at (\i,-0.55) {\w};
-  \foreach \l in {0,...,3} \filldraw[cell, fill=black!6, draw=black!30] (\i-0.31,\l*0.42) rectangle ++(0.62,0.32);
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Stealth,
+  strip/.style={rounded corners=3pt, fill=black!4, draw=black!65, line width=0.6pt},
+  w/.style={font=\ttfamily\small, inner sep=0pt, anchor=base west, text height=1.6ex, text depth=0.45ex},
+  hl/.style={rounded corners=2pt, line width=0.9pt, inner xsep=2pt, inner ysep=2.5pt, font=\ttfamily\small\bfseries, anchor=base west, text height=1.6ex, text depth=0.45ex},
+  lab/.style={font=\small\bfseries, inner sep=1pt},
+  note/.style={font=\footnotesize, inner sep=1pt, align=center}]
+% ---------------- prime (centre) ----------------
+\node[w] (p1) at (0.15,-0.4) {While the man hunted};
+\node[hl, draw=gpblue, fill=gpblue!15, text=gpblue] (np) at ([xshift=0.2cm]p1.base east) {the deer};
+\node[hl, draw=gporange, fill=gporange!15, text=gporange] (mc) at ([xshift=0.2cm]np.base east) {ran into the woods.};
+\begin{scope}[on background layer]\draw[strip] (0,-0.62) rectangle ([xshift=0.15cm]mc.east |- 0,0.0);\end{scope}
+\node[lab, anchor=south west] at (0,0.08) {Garden-path prime};
+\draw[->, black!55, line width=0.6pt] ([xshift=0.45cm]np.south) to[out=-45, in=-135] node[below=1pt, note, text=black!65]{read} ([xshift=-0.9cm]mc.south);
+% ---------------- next sentence (above) ----------------
+\node[w] (a1) at (9.05,1.0) {While the nurse washed the};
+\node[hl, draw=black!55, fill=white, text=black] (aq) at ([xshift=0.2cm]a1.base east) {baby};
+\begin{scope}[on background layer]\draw[strip] (8.9,0.78) rectangle ([xshift=0.15cm]aq.east |- 0,1.4);\end{scope}
+\draw[->, black!70, line width=0.6pt] ([xshift=0.15cm]aq.east) -- ++(0.3,0) node[right, font=\ttfamily\small, text=black!55, inner sep=1pt] {cried};
+\node[lab, anchor=north west] at (8.9,0.72) {Next sentence};
+% ---------------- eight sentences later (below) ----------------
+\node[w] (b1) at (9.05,-1.62) {While the nurse washed the};
+\node[hl, draw=black!55, fill=white, text=black] (bq) at ([xshift=0.2cm]b1.base east) {baby};
+\begin{scope}[on background layer]\draw[strip] (8.9,-1.84) rectangle ([xshift=0.15cm]bq.east |- 0,-1.22);\end{scope}
+\draw[->, black!70, line width=0.6pt] ([xshift=0.15cm]bq.east) -- ++(0.3,0) node[right, font=\ttfamily\small, text=black!55, inner sep=1pt] {cried};
+\node[lab, anchor=south west] at (8.9,-1.16) {Eight sentences later};
+% ---------------- reads from the cache ----------------
+\draw[->, gpblue, line width=1.6pt] (np.north) to[out=70, in=125, looseness=0.6] (aq.north);
+\draw[->, gporange, line width=1.6pt] (mc.north) to[out=55, in=145, looseness=0.6] ([xshift=1pt]aq.north west);
+\draw[->, gpblue, line width=1.6pt] (np.south) to[out=-70, in=-125, looseness=0.6] (bq.south);
+\draw[->, gporange, line width=0.7pt, opacity=0.4] (mc.south) to[out=-55, in=-145, looseness=0.6] ([xshift=1pt]bq.south west);
+\node[note, text=gpblue, font=\footnotesize\bfseries] at (5.0,1.62) {residue};
+\node[note, text=gporange, font=\footnotesize\bfseries] at (7.5,0.95) {adaptation};
+\node[note, text=gpblue, font=\footnotesize\bfseries] at (5.0,-2.05) {residue};
+\node[note, text=gporange!80] at (7.45,-1.45) {adaptation fades};
+% ---------------- outcome ----------------
+\foreach \y/\h/\c/\net/\tag/\tc in {1.0/0.45/0.45/0.0/masked/black!80, -1.62/0.4/0.2/0.2/revealed/gpblue} {
+  \begin{scope}[shift={(15.6,\y)}]
+    \draw[black!50, line width=0.4pt] (-0.1,0) -- (1.25,0);
+    \fill[gpblue] (0.05,0) rectangle ++(0.3,\h);
+    \fill[gporange] (0.45,0) rectangle ++(0.3,-\c);
+    \fill[black] (0.85,0) rectangle ++(0.3,\net+0.02);
+    \node[note, font=\footnotesize\bfseries, text=\tc, anchor=west] at (1.35,0.05) {\tag};
+  \end{scope}
 }
-\foreach \i/\w in {4/the,5/deer} {
-  \node[tokl, text=gpblue] at (\i,-0.55) {\textbf{\w}};
-  \foreach \l in {0,...,3} {\pgfmathtruncatemacro\s{22+18*\l}
-    \filldraw[cell, fill=gpblue!\s, draw=gpblue] (\i-0.31,\l*0.42) rectangle ++(0.62,0.32);}
-}
-\foreach \i/\w in {6/ran,7/into,8/the,9/woods.} {
-  \node[tokl, text=gporange] at (\i,-0.55) {\textbf{\w}};
-  \foreach \l in {0,...,3} {\pgfmathtruncatemacro\s{22+18*\l}
-    \filldraw[cell, fill=gporange!\s, draw=gporange] (\i-0.31,\l*0.42) rectangle ++(0.62,0.32);}
-}
-% the later positions read the noun phrase's states
-\foreach \j in {6,...,9} \draw[->, black!55, line width=0.45pt] (5.18,1.42) to[out=35, in=145] (\j-0.05,1.42);
-\node[note, text=black!65] at (7.55,2.33) {read by the later positions};
-% stage labels
-\node[stage, text=gpblue] at (4.5,2.25) {\large\ding{172}\,form};
-\node[note, text=gpblue] at (4.5,1.88) {object analysis};
-\node[stage, text=gporange] at (7.55,3.12) {\large\ding{173}\,revise};
-\node[note, text=gporange] at (7.55,2.75) {error at \emph{ran}};
-\node[note, text=black!50, anchor=east] at (-0.45,0.8) {layers};
-\draw[->, black!40, line width=0.4pt] (-0.5,0.1) -- (-0.5,1.5);
-% ---- intervening sentences ----
-\draw[black!35, dashed, line width=0.5pt] (-0.4,-1.3) -- (9.4,-1.3);
-\node[note, fill=white, text=black!60] at (1.55,-1.3) {0 to 8 intervening sentences};
-% ---- target ----
-\foreach \i/\w in {0/While,0.95/the,1.95/nurse,3.1/washed,4.1/the,5.05/baby} {
-  \node[tokl] at (\i,-4.55) {\w};
-  \foreach \l in {0,...,3} \filldraw[cell, fill=black!6, draw=black!30] (\i-0.31,-4.0+\l*0.42) rectangle ++(0.62,0.32);
-}
-\node[tokl, text=black!45] at (5.95,-4.55) {\emph{cried}};
-\draw[black, line width=0.9pt, rounded corners=1.5pt] (5.05-0.37,-4.06) rectangle ++(0.74,1.7);
-\node[stage, text=black!75, anchor=west] at (-0.5,-1.95) {\large\ding{174}\,reuse};
-% reads from the cache of the prime
-\draw[->, gpblue, line width=1.2pt] (4.95,-0.85) to[out=-90, in=90] node[pos=0.5, left=2pt, note, text=gpblue]{\textbf{residue}} (4.95,-2.3);
-\draw[->, gporange, line width=1.2pt] (7.5,-0.85) to[out=-95, in=20] node[pos=0.3, right=3pt, note, text=gporange]{\textbf{adaptation}} (5.45,-2.45);
-% ---- inset: net effect on a later garden path ----
-\begin{scope}[shift={(6.75,-4.75)}]
-  \node[note, font=\scriptsize\bfseries, align=center] at (1.35,2.42) {surprise at a later garden path};
-  \draw[black!60, line width=0.4pt] (0,0.85) -- (2.85,0.85);
-  \fill[gpblue] (0.2,0.85) rectangle ++(0.36,0.72);
-  \fill[gporange] (0.6,0.85) rectangle ++(0.36,-0.72);
-  \draw[black, line width=1.3pt] (0.14,0.87) -- (1.02,0.87);
-  \node[note] at (0.58,-0.12) {next\\[-1pt]sentence};
-  \node[note, font=\scriptsize\bfseries] at (0.58,1.72) {masked};
-  \fill[gpblue] (1.8,0.85) rectangle ++(0.36,0.54);
-  \fill[gporange] (2.2,0.85) rectangle ++(0.36,-0.32);
-  \draw[black, line width=1.3pt] (1.74,1.07) -- (2.62,1.07);
-  \node[note] at (2.18,-0.12) {8 sentences\\[-1pt]later};
-  \node[note, font=\scriptsize\bfseries, text=gpblue] at (2.18,1.72) {revealed};
-\end{scope}
+\node[note, text=black!60, align=center] at (16.3,-0.3) {surprise at \emph{cried}:\\residue, adaptation, net};
+\pgfresetboundingbox
+\path[use as bounding box] (-0.05,-3.05) rectangle (18.25,2.5);
 \end{tikzpicture}}
-\caption{One reanalysis, two opposing influences.
-\ding{172}~The states of \ex{the deer} are computed under the object analysis.
-\ding{173}~At \ex{ran} the analysis fails, and the positions after it read the noun phrase's states and turn the error into an adaptation toward the resolved structure.
-\ding{174}~Later text reads both from the cache. On a later garden path they cancel next to the prime (black: net effect), and with distance the adaptation fades faster and the abandoned analysis is revealed.}
+\caption{One reanalysis, two opposing influences. The positions after \ex{ran} read the states of \ex{the deer}, computed under the object analysis, and turn the error into an adaptation. Later sentences read both: next to the prime they cancel, and eight sentences later the abandoned analysis is revealed.}
 \label{fig:schema}
-\end{figure}
+\end{figure*}
 
 \section{Introduction}
 
@@ -165,8 +150,7 @@ Our contributions are as follows.
 \section{Related Work}
 
 \paragraph{Garden paths in language models.}
-Garden-path sentences were among the first constructions used to ask whether neural LMs track syntactic state \citep{futrell2019}.
-Surprisal from such models predicts that the effects exist but underestimates their size \citep{vanschijndel2021,arehalli2022,huang2024}, a gap that recent work relates to the number of parses a model keeps \citep{timkey2026} or to how much the model's beliefs about the parse must change \citep{zhou2026belief}, or closes with suitably trained models \citep{yoshida2026}.
+Surprisal from neural LMs predicts that the effects exist but underestimates their size \citep{vanschijndel2021,arehalli2022,huang2024}, a gap that recent work relates to the number of parses a model keeps \citep{timkey2026} or to how much the model's beliefs about the parse must change \citep{zhou2026belief}, or closes with suitably trained models \citep{yoshida2026}.
 Comprehension studies find that LMs often keep the initial misreading when asked about the sentence, as human readers do \citep{christianson2001,li2024incremental,amouyal2025,amouyal2026}.
 \citet{hanna2025} found features for both readings of a garden-path prefix and showed that the circuit that answers comprehension questions hardly uses them.
 These studies look inside the garden-path sentence, and we look at what it leaves for later text.
@@ -174,7 +158,6 @@ These studies look inside the garden-path sentence, and we look at what it leave
 \paragraph{Structural priming and in-context adaptation.}
 Speakers reuse structures they have recently processed \citep{bock1986,pickering1998}.
 Residual activation and error-driven learning \citep{chang2006} are the two main accounts, and computational models combine short-lived activation with longer-lived learning \citep{reitter2011}, in line with a lexical boost that decays while abstract priming persists \citep{hartsuiker2008}.
-Less expected primes prime more \citep{jaeger2013}, and readers adapt to garden paths with exposure \citep{fine2013}.
 \citet{vangompel2006} found priming of the abandoned analysis, abandoned parses can facilitate a later reanalysis \citep{staub2007}, and unambiguous primes ease later garden paths without removing lingering misinterpretation \citep{fujita2020}.
 In LMs, a prime raises the probability of its structure in a target \citep{prasad2019,sinclair2022,michaelov2023,pucci2026}, more so for less expected primes \citep{jumelet2024,zhou2025icl}, and verb bias can be manipulated as a continuous variable inside in-context learning \citep{zhou2026verbbias}.
 These studies use unambiguous primes, where both accounts predict the same direction.
@@ -236,7 +219,6 @@ With \cond{tb} in place of \cond{gp} the same interaction gives the effect of a 
 
 \paragraph{Models and statistics.}
 We use 24 open causal LMs from the GPT-2, Pythia, Llama, Mistral, Gemma and Qwen families, base and instruction-tuned, between 124M and 70B parameters (Appendix~\ref{app:models}).
-22 models enter the main priming experiments and two more the items of \citet{christianson2001}, and the follow-up experiments use between two and twelve of them.
 For each model we fit a linear mixed-effects model with sum-coded verb and comma, their interaction, and crossed random effects for prime and target families with maximal random slopes \citep{baayen2008,barr2013}, and a logistic model for sampled text \citep{jaeger2008}.
 Estimates across models add random effects for model (Appendix~\ref{app:stats}).
 Every confirmatory experiment had its predictions and analysis fixed in a dated record before its data were collected, and Appendix~\ref{app:prereg} lists every outcome, including those that failed.
