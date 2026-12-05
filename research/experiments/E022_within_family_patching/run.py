@@ -37,6 +37,8 @@ def main():
     ap.add_argument("--dtype", default="float32")
     ap.add_argument("--bs", type=int, default=256)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--shard", type=int, default=0, help="this shard (families with index %% nshards == shard)")
+    ap.add_argument("--nshards", type=int, default=1)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     fams = {json.loads(l)["family_id"]: json.loads(l) for l in open(FAMS)}
@@ -50,9 +52,11 @@ def main():
         spec[r["family_id"]][r["cond"]] = r["prime"]
         stems[r["family_id"]] = r["extra_stems"]
     order = list(sel)[: a.limit] if a.limit else list(sel)
+    order = [f for i, f in enumerate(order) if i % a.nshards == a.shard]
+    suf = f"__s{a.shard}of{a.nshards}" if a.nshards > 1 else ""
     for m in a.models:
         tag, path = m.split("=", 1)
-        dst = OUT / f"{tag}.scores.csv.gz"
+        dst = OUT / f"{tag}{suf}.scores.csv.gz"
         if dst.exists():
             print(f"[{tag}] exists, skip", flush=True)
             continue
@@ -94,7 +98,7 @@ def main():
         with gzip.open(dst, "wt") as fo:
             fo.write("prime_family,cond,target_family,lpT,lpI,L,lpD,lpDc\n" + "\n".join(rows) + "\n")
         json.dump({"tag": tag, "model": path, "dtype": a.dtype, "seconds": time.time() - t0, "np_len_mismatch": nfail},
-                  open(OUT / f"{tag}.meta.json", "w"))
+                  open(OUT / f"{tag}{suf}.meta.json", "w"))
         print(f"[{tag}] wrote {dst.name}; np mismatches {nfail}", flush=True)
         del model
         torch.cuda.empty_cache()

@@ -3,9 +3,11 @@
 # y ~ cz + ez + (1 + cz + ez | family) + (1 | target) + (1 | family:k:target), predictors from the E018 probes.
 suppressMessages({library(lme4); library(lmerTest); library(data.table)})
 rows <- list()
-for (f in sort(Sys.glob("results/gp/E022/*.scores.csv.gz"))) {
-  t <- sub(".scores.csv.gz", "", basename(f))
-  d <- fread(cmd = paste("zcat", f)); d[, S := -lpD]
+files <- sort(Sys.glob("results/gp/E022/*.scores.csv.gz"))
+tags <- unique(sub("__s[0-9]+of[0-9]+$", "", sub(".scores.csv.gz", "", basename(files))))
+for (t in tags) {
+  fs <- files[sub("__s[0-9]+of[0-9]+$", "", sub(".scores.csv.gz", "", basename(files))) == t]
+  d <- rbindlist(lapply(fs, function(f) fread(cmd = paste("zcat", f)))); d[, S := -lpD]
   d[, c("pr", "cell") := tstrsplit(cond, "|", fixed = TRUE, fill = "unp")]
   d[, c("kind", "v", "k") := tstrsplit(pr, "#", fill = NA)]
   d[kind %in% c("NB", "NC"), `:=`(k = v, v = NA)]
