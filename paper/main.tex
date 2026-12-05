@@ -61,14 +61,14 @@ Language models revise an interpretation without erasing the consequences of hav
 \node[anchor=west, tok, fill=gporange!14, draw=gporange, line width=0.6pt] (mc) at ([xshift=2pt]np.east) {ran into the woods.};
 \node[stage, text=gpblue, anchor=south] at ([yshift=3pt]np.north) {1 \,form\\[-1pt]\mdseries object analysis};
 \node[stage, text=gporange, anchor=south] at ([yshift=3pt]mc.north) {2 \,revise\\[-1pt]\mdseries error at \emph{ran}};
-\draw[->, black!45, line width=0.6pt] ([yshift=-1pt]np.south east) to[out=-35, in=-145] node[below, note, text=black!60]{read} ([yshift=-1pt, xshift=10pt]mc.south west);
-\node[note, text=gpblue, anchor=north] (npn) at ([yshift=-14pt, xshift=-14pt]np.south) {states computed under\\[-1pt]the object analysis};
-\node[note, text=gporange, anchor=north] (mcn) at ([yshift=-14pt, xshift=14pt]mc.south) {states computed from them\\[-1pt]after the disambiguation};
+\draw[->, black!50, line width=0.6pt] ([yshift=-1pt, xshift=-6pt]np.south east) to[out=-40, in=-140] node[pos=0.5, below=-1pt, note, text=black!60]{read by} ([yshift=-1pt, xshift=22pt]mc.south west);
+\node[note, text=gpblue, anchor=north] (npn) at ([yshift=-17pt, xshift=-14pt]np.south) {states computed under\\[-1pt]the object analysis};
+\node[note, text=gporange, anchor=north] (mcn) at ([yshift=-17pt, xshift=14pt]mc.south) {states computed from them\\[-1pt]after the disambiguation};
 \node[anchor=west, tok, fill=black!5, draw=black!50] (tg) at (1.3,-2.75) {While the nurse washed the baby};
 \node[anchor=west, inner sep=1pt] at (tg.east) {\,\ldots};
 \node[stage, text=black!70, anchor=east] at ([xshift=-4pt]tg.west) {3 \,reuse};
-\draw[->, gpblue, line width=0.9pt] (npn.south) to[out=-95, in=90] node[pos=0.75, left, note]{\textbf{residue}} ([xshift=-16pt]tg.north);
-\draw[->, gporange, line width=0.9pt] (mcn.south) to[out=-90, in=90] node[pos=0.75, right, note]{\textbf{adaptation}} ([xshift=30pt]tg.north);
+\draw[->, gpblue, line width=0.9pt] (npn.south) to[out=-95, in=90] node[pos=0.45, left=1pt, note]{\textbf{residue}} ([xshift=-16pt]tg.north);
+\draw[->, gporange, line width=0.9pt] (mcn.south) to[out=-90, in=90] node[pos=0.3, right=2pt, note]{\textbf{adaptation}} ([xshift=30pt]tg.north);
 \node[note, anchor=north, align=center] at ([yshift=-3pt]tg.south -| 4.0,0) {object attachment: \textcolor{gpblue}{raised}\\
   surprise at a later garden path: \textcolor{gpblue}{raised} $+$ \textcolor{gporange}{lowered}};
 \end{tikzpicture}}
@@ -204,6 +204,43 @@ Every confirmatory experiment had its predictions and analysis fixed in a dated 
 \label{fig:phenomenon}
 \end{figure*}
 
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\toprule
+Effect & Estimate & Models\\
+\midrule
+\multicolumn{3}{l}{\textit{Priming of the abandoned analysis, $L$ (\S\ref{sec:residue})}}\\
+Residue, discovery set & 0.71 \ci{0.50}{0.92} & 21/22\\
+Residue, held-out set & 0.38 \ci{0.25}{0.50} & 20/22\\
+Residue, \citeauthor{christianson2001} & 1.06 \ci{0.78}{1.33} & 24/24\\
+Real object & 1.09 \ci{0.75}{1.44} & 21/22\\
+Against the pronoun baseline & 0.49 \ci{0.33}{0.65} & 21/22\\
+Passive string & 0.01 \ci{$-$0.15}{0.18} & 7$+$ 7$-$\\
+\multicolumn{3}{l}{\textit{Two influences, $S$ (\S\ref{sec:twoforces})}}\\
+Net residue & 0.05 \ci{$-$0.12}{0.21} & 4$+$ 4$-$\\
+Commitment, between families & 0.15 & 17/22\\
+Error, between families & $-$0.22 & 17/22\\
+Commitment, within families & 0.13 & 7/8\\
+Error, within families & $-$0.16 & 8/8\\
+\multicolumn{3}{l}{\textit{Interventions on the states, $S$ (\S\ref{sec:mechanism})}}\\
+Noun phrase removed & $-$0.72 & 9/9\\
+Main clause removed & 1.13 & 9/9\\
+Noun phrase implanted & 1.12 & 9/9\\
+Main clause recomputed after it & $-$0.68 & 9/9\\
+Error on the main clause's share & $-$0.50 & 9/9\\
+\multicolumn{3}{l}{\textit{After eight sentences (\S\ref{sec:persistence})}}\\
+Residue on $L$ & 0.56 & 9/9\\
+Net residue on $S$ & 0.28 & 8/9\\
+\multicolumn{3}{l}{\textit{Overridden statements (\S\ref{sec:facts})}}\\
+Pull of the overridden value & 1.65 & 8/9\\
+\bottomrule
+\end{tabular}
+\caption{The evidence at a glance. Estimate: across-model mixed-effects estimate with 95\% interval, or, without an interval, the median over models, in nats (nats per SD for commitment and error). Models: models whose 95\% interval excludes zero in the stated direction, of those tested ($+$/$-$: both directions).}
+\label{tab:glance}
+\end{table}
+
 \section{The Abandoned Analysis Primes Later Language}
 \label{sec:residue}
 
@@ -259,7 +296,7 @@ In human research the two are studied in separate paradigms, priming of producti
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_quadrant}
-\caption{Commitment and error act in opposite directions. One point per model, with 95\% intervals for the commitment effect (blue, horizontal) and the error effect (vermillion, vertical) on the residue. (a) Properties of the prime family, between families, on $S$ (22 models). (b, c) Within-family manipulation of the verb (commitment) and the continuation (error), on $S$ and on $L$ (8 models). Counts: models whose interval excludes zero in the predicted direction. Open symbols: instruction-tuned models.}
+\caption{Commitment and error act in opposite directions. (a) The within-family manipulation in one family (\ex{While the man ate/hunted/called the deer \ldots}, Mistral-7B): the verb sets the commitment and the seven continuations the error. (b--d) One point per model, with 95\% intervals for the commitment effect (blue, horizontal) and the error effect (vermillion, vertical) on the residue: (b) properties of the prime family on $S$ (22 models), (c, d) the within-family manipulation on $S$ and $L$ (8 models). Counts: intervals that exclude zero in the predicted direction. Open: instruction-tuned models.}
 \label{fig:quadrant}
 \end{figure*}
 
@@ -340,12 +377,6 @@ Attention knockout shows two routes (Figure~\ref{fig:facts}b, Appendix~\ref{app:
 In five models later positions relay the value, and in Qwen2.5-7B, Qwen2.5-32B and Llama-3.1-70B the answer reads the statement directly, as later text reads the abandoned noun phrase.
 Overridden content persists whether it was inferred or stated, and the route depends on the model.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_facts}
-\caption{Overridden statements. (a) Pull toward the overridden value relative to a matched mention (95\% intervals). (b) Pull retained when attention to the overridden statement is blocked for the answer only (horizontal) or for all later tokens (vertical). Blue band: the answer reads the statement directly. Gray band: later tokens relay it.}
-\label{fig:facts}
-\end{figure}
 
 \section{Discussion and Conclusion}
 \label{sec:discussion}

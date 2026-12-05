@@ -364,12 +364,12 @@ fig_quadrant <- function() {
       geom_hline(yintercept = 0, colour = "grey30", linewidth = 0.35) + geom_vline(xintercept = 0, colour = "grey30", linewidth = 0.35) +
       geom_errorbar(aes(ymin = lo_e, ymax = hi_e), width = 0, colour = VERM, linewidth = 0.4, alpha = 0.8) +
       geom_errorbar(aes(xmin = lo_c, xmax = hi_c), width = 0, orientation = "y", colour = BLUE, linewidth = 0.4, alpha = 0.8) +
-      geom_point(aes(shape = family, fill = ifelse(type == "base", "grey15", "white")), colour = "grey15", size = 1.7, stroke = 0.55) +
+      geom_point(aes(fill = ifelse(type == "base", "grey15", "white")), shape = 21, colour = "grey15", size = 1.6, stroke = 0.55) +
       annotate("text", x = Inf, y = -Inf, hjust = 1.08, vjust = -1.9, label = sprintf("commitment %d/%d", kc, n), size = 2.7,
                family = FONT, fontface = "bold", colour = BLUE) +
       annotate("text", x = Inf, y = -Inf, hjust = 1.08, vjust = -0.6, label = sprintf("error %d/%d", ke, n), size = 2.7,
                family = FONT, fontface = "bold", colour = VERM) +
-      scale_shape_manual(values = SHAPES_FILLED, limits = FAMILIES, name = NULL, drop = FALSE) + scale_fill_identity() +
+      scale_fill_identity() +
       coord_cartesian(xlim = xr, ylim = yr) +
       labs(x = xl, y = yl, title = title) + theme_paper(8.5) +
       theme(aspect.ratio = 1, axis.title.x = element_text(colour = BLUE, face = "bold"),
@@ -377,16 +377,30 @@ fig_quadrant <- function() {
   }
   it <- dcast(lmm[analysis == "items_S"], model + family + type ~ term, value.var = c("est", "lo", "hi"))
   setnames(it, c("est_commit", "lo_commit", "hi_commit", "est_err", "lo_err", "hi_err"), c("est_c", "lo_c", "hi_c", "est_e", "lo_e", "hi_e"))
-  a <- quad(it, "(a) Between families, S", "Commitment (per SD)", "Error (per SD)")
+  a <- quad(it, "(b) Between families, S", "Commitment (per SD)", "Error (per SD)")
   e <- merge(fread(file.path(R, "E018_summary.csv")), META, by = "model")
   w <- dcast(e, model + family + type + measure ~ term, value.var = c("est", "lo", "hi"))
   setnames(w, c("est_commitment", "lo_commitment", "hi_commitment", "est_error", "lo_error", "hi_error"), c("est_c", "lo_c", "hi_c", "est_e", "lo_e", "hi_e"))
   lims <- list(x = range(c(0, w$lo_c, w$hi_c)), y = range(c(0, w$lo_e, w$hi_e)))
-  b <- quad(w[measure == "S"], "(b) Within families, S", "Commitment (per SD)", "Error (per SD)", lims)
-  c <- quad(w[measure == "L"], "(c) Within families, L", "Commitment (per SD)", "Error (per SD)", lims)
-  a <- a + guides(shape = guide_legend(nrow = 1, override.aes = list(fill = "grey30", colour = "grey30")))
-  p <- (a | (b + guides(shape = "none")) | (c + guides(shape = "none"))) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
-  save(p, "fig_quadrant", 6.3, 2.55)
+  b <- quad(w[measure == "S"], "(c) Within families, S", "Commitment (per SD)", "Error (per SD)", lims)
+  c <- quad(w[measure == "L"], "(d) Within families, L", "Commitment (per SD)", "Error (per SD)", lims)
+  # (a) the within-family manipulation in one family (Mistral-7B's probes): three verbs x seven continuations
+  pr <- fread(file.path(R, "E018/mistral-7b.probes.csv"))[family == "amouyal:set_1"]
+  pr[, c("name", "v", "k") := tstrsplit(probe, "#", fill = NA)]
+  cm <- dcast(pr[name %in% c("V_np", "V_comma")], v ~ name, value.var = "lp")[, .(v, cc = V_np - V_comma)]
+  er <- dcast(pr[name %in% c("GP_dis", "CUE_dis")], v + k ~ name, value.var = "lp")[, .(v, k, ee = CUE_dis - GP_dis)]
+  x <- merge(er, cm, by = "v")
+  lab <- x[, .(ee = max(ee)), by = .(v, cc)]
+  ex <- ggplot(x, aes(cc, ee)) +
+    geom_line(aes(group = v), colour = "grey75", linewidth = 0.4) +
+    geom_point(colour = "grey20", size = 1.3) +
+    geom_text(data = lab, aes(label = v, y = ee + 0.9), size = 2.6, family = FONT, fontface = "italic", colour = "grey15") +
+    coord_cartesian(xlim = range(x$cc) + c(-1.3, 1.3), ylim = c(-2, 9.5)) +
+    labs(x = "Commitment (nats)", y = "Error (nats)", title = "(a) One family") +
+    theme_paper(8.5) + theme(aspect.ratio = 1, axis.title.x = element_text(colour = BLUE, face = "bold"),
+                             axis.title.y = element_text(colour = VERM, face = "bold"))
+  p <- (ex | a | b | c)
+  save(p, "fig_quadrant", 7.0, 2.15)
 }
 
 # ---- Figure: where the two influences are carried (removal vs implant) -----------------------------------------

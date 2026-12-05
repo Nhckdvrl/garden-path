@@ -306,6 +306,14 @@ Model & $\Delta$exp. & fam. & $\Delta$GP & $\Delta L$ & $\Delta S$\\
 \section{Overridden Statements}
 \label{app:facts}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_facts}
+\caption{Overridden statements. (a) Pull toward the overridden value relative to a matched mention (95\% intervals). (b) Pull retained when attention to the overridden statement is blocked for the answer only (horizontal) or for all later tokens (vertical). Blue band: the answer reads the statement directly. Gray band: later tokens relay it.}
+\label{fig:facts}
+\end{figure}
+
+
 The items combine ten frames (meeting day, location of objects, city of residence, start time, favourite colour, due month, profession, material, instrument, language) with five entities and two pairs of values in both orders, giving 196 distinct items after removing four duplicates.
 Every context starts with a short label (\ex{Note:}, \ex{Mistake:}), so that the overridden statement is tokenized identically in all conditions.
 The measure is $M=\log P(A)-\log P(B)$ after the probe, and $R=M_{\text{CORR}}-M_{\text{CTRL}}$.
